@@ -1,0 +1,7 @@
+main.playground-main {
+  padding-block-start: calc(var(--ank-safe-top, 0px) + 1rem);
+}
+
+.wco-sim-frame {
+  position: relative;
+}

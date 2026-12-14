@@ -1,0 +1,53 @@
+export { mountTitlebar } from "./src/components/mountTitlebar.ts";
+export {
+  detectRuntimePlatform,
+  isStandaloneDisplayMode,
+  isTauriRuntime,
+  isWindowControlsOverlayActive,
+  observeWindowControlsOverlay,
+} from "./src/core/runtimeEnv.ts";
+export {
+  applyBeerCssColorMode,
+  applyBeerCssThemeColor,
+  DEFAULT_THEME_STORAGE_KEY,
+  getNextThemeMode,
+  getThemeModeIcon,
+  getThemeModeLabel,
+  isValidThemeMode,
+  resolveColorMode,
+  ThemeController,
+  type ThemeControllerOptions,
+} from "./src/core/themeControl.ts";
+export {
+  applyTitlebarRootCssVars,
+  computeTitlebarCssHeight,
+  DEFAULT_TITLEBAR_HEIGHT,
+  formatVersionLabel,
+  isValidCssVarName,
+  resetTitlebarRootCssVars,
+  resolveToneChipClass,
+  SAFE_TOP_CSS_VAR,
+  shouldRenderTitlebar,
+  shouldShowCaptionButtons,
+  TITLEBAR_HEIGHT_CSS_VAR,
+} from "./src/core/titlebarLayout.ts";
+export type {
+  CaptionControlsVisibility,
+  MountedTitlebar,
+  MountTitlebarOptions,
+  ResolvedColorMode,
+  RuntimePlatform,
+  ThemeMode,
+  TitlebarAction,
+  TitlebarAlign,
+  TitlebarBadge,
+  TitlebarMenu,
+  TitlebarMenuEntry,
+  TitlebarMenuItem,
+  TitlebarMenuSeparator,
+  TitlebarOptions,
+  TitlebarPosition,
+  TitlebarTone,
+  TitlebarVisibility,
+  TitlebarWindowAdapter,
+} from "./src/core/types.ts";

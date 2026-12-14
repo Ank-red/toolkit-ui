@@ -1,0 +1,75 @@
+{
+  "name": "@ankred/toolkit-ui",
+  "appTitle": "ANKRED Toolkit UI",
+  "private": true,
+  "version": "1.0.0-pre.1",
+  "type": "module",
+  "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
+  "author": {
+    "name": "ANKRED",
+    "url": "https://ank.red",
+    "social": {
+      "x": "https://x.com/_ankred",
+      "misskey": "https://misskey.io/@Ankred"
+    }
+  },
+  "homepage": "https://github.com/Ank-red/toolkit-ui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ank-red/toolkit-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ank-red/toolkit-ui/issues"
+  },
+  "license": "MPL-2.0 OR GPL-3.0-only",
+  "main": "./index.ts",
+  "module": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./titlebar": "./src/titlebar.ts",
+    "./svelte": "./src/svelte.ts",
+    "./tauri": "./src/core/tauriWindow.ts",
+    "./theme": "./src/core/themeControl.ts",
+    "./types": "./src/core/types.ts"
+  },
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "preview": "bun --bun vite preview",
+    "check": "bun run check:svelte && bun check --no-script && bun fmt",
+    "check:ci": "bun run check:svelte && bun check --no-script && bun fmt --check",
+    "check:svelte": "bun --bun svelte-check --tsconfig ./tsconfig.json",
+    "test": "bun test",
+    "update": "ank-update",
+    "changelog": "ank-changelog",
+    "release:r": "ank-release release",
+    "release:patch": "ank-release patch",
+    "release:minor": "ank-release minor",
+    "release:major": "ank-release major",
+    "release:pre": "ank-release pre"
+  },
+  "dependencies": {
+    "beercss": "^5.0.3"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0",
+    "@tauri-apps/api": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/api": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#prime",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tauri-apps/api": "^2.13.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/bun": "^1.4.5",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.3"
+  }
+}

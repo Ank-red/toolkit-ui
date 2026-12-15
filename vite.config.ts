@@ -3,4 +3,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [svelte()],
+  build: {
+    outDir: "dist-playground",
+    emptyOutDir: true,
+  },
 });

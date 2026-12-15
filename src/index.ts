@@ -1,11 +1,11 @@
-export { mountTitlebar } from "./src/components/mountTitlebar.ts";
+export { mountTitlebar } from "./components/mountTitlebar.ts";
 export {
   detectRuntimePlatform,
   isStandaloneDisplayMode,
   isTauriRuntime,
   isWindowControlsOverlayActive,
   observeWindowControlsOverlay,
-} from "./src/core/runtimeEnv.ts";
+} from "./core/runtimeEnv.ts";
 export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
@@ -17,7 +17,7 @@ export {
   resolveColorMode,
   ThemeController,
   type ThemeControllerOptions,
-} from "./src/core/themeControl.ts";
+} from "./core/themeControl.ts";
 export {
   applyTitlebarRootCssVars,
   computeTitlebarCssHeight,
@@ -30,7 +30,7 @@ export {
   shouldRenderTitlebar,
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
-} from "./src/core/titlebarLayout.ts";
+} from "./core/titlebarLayout.ts";
 export type {
   CaptionControlsVisibility,
   MountedTitlebar,
@@ -50,4 +50,4 @@ export type {
   TitlebarTone,
   TitlebarVisibility,
   TitlebarWindowAdapter,
-} from "./src/core/types.ts";
+} from "./core/types.ts";

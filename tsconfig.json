@@ -19,11 +19,12 @@
     "types": ["bun"]
   },
   "include": [
-    "index.ts",
     "vite.config.ts",
+    "scripts/**/*.ts",
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.svelte",
     "tests/**/*.ts"
-  ]
+  ],
+  "exclude": ["dist", "dist-playground", "node_modules"]
 }

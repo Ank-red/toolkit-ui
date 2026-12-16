@@ -22,9 +22,16 @@
     "url": "https://github.com/Ank-red/toolkit-ui/issues"
   },
   "license": "MPL-2.0 OR GPL-3.0-only",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "LICENSE-MPL-2.0",
+    "LICENSE-GPL-3.0",
+    "README.md"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "svelte": "./dist/svelte.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -60,11 +67,10 @@
     "build": "bun --bun vite build",
     "build:exports": "bun run ./scripts/buildExports.ts",
     "preview": "bun --bun vite preview",
-    "check": "bun run check:svelte && bun check --no-script && bun fmt",
+    "check": "bun run build:exports && bun run check:svelte && bun check --no-script && bun fmt",
     "check:ci": "bun run check:svelte && bun check --no-script && bun fmt --check",
     "check:svelte": "bun --bun svelte-check --tsconfig ./tsconfig.json",
     "test": "bun test",
-    "update": "ank-update",
     "changelog": "ank-changelog",
     "release:r": "ank-release release",
     "release:patch": "ank-release patch",
@@ -77,10 +83,8 @@
       "changelogFile": "README/CHANGELOG.md"
     }
   },
-  "dependencies": {
-    "beercss": "^5.0.3"
-  },
   "peerDependencies": {
+    "beercss": "^5.0.0",
     "svelte": "^5.0.0",
     "@tauri-apps/api": "^2.0.0"
   },
@@ -95,6 +99,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.4.5",
+    "beercss": "^5.0.3",
     "svelte": "^5.61.0",
     "svelte-check": "^4.8.0",
     "typescript": "^6.0.3",

@@ -2,7 +2,7 @@
   "name": "@ankred/toolkit-ui",
   "appTitle": "ANKRED Toolkit UI",
   "private": true,
-  "version": "1.0.0-pre.2",
+  "version": "1.0.0",
   "type": "module",
   "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
   "author": {

@@ -2,6 +2,36 @@ main.playground-main {
   padding-block-start: calc(var(--ank-safe-top, 0px) + 1rem);
 }
 
-.wco-sim-frame {
-  position: relative;
+.wco-sim-stage.sim-wco-right .ank-titlebar.is-wco {
+  inline-size: calc(100% - 8.5rem);
+  inset-inline-start: 0;
+}
+
+.wco-sim-stage.sim-wco-left .ank-titlebar.is-wco {
+  inline-size: calc(100% - 5.25rem);
+  inset-inline-start: 5.25rem;
+}
+
+.wco-sim-caption {
+  align-items: center;
+  block-size: 2.25rem;
+  border-block-end: 1px solid var(--outline-variant);
+  box-sizing: border-box;
+  display: inline-flex;
+  inset-block-start: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 1001;
+}
+
+.wco-sim-caption-right {
+  border-inline-start: 1px solid var(--outline-variant);
+  inline-size: 8.5rem;
+  inset-inline-end: 0;
+}
+
+.wco-sim-caption-left {
+  border-inline-end: 1px solid var(--outline-variant);
+  inline-size: 5.25rem;
+  inset-inline-start: 0;
 }

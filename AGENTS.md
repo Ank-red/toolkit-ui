@@ -24,7 +24,7 @@
 
 ## 3. 進行・ブランチ運用ルール
 
-- **1 変更 1 ブランチ 1 PR（`prime` 直コミット／直 push 禁止）**: 機能追加・バグ修正・セキュリティ修正・規約更新を問わず、`prime` へ直接コミット／push しない。必ず目的別作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）を切り、検証通過後に Pull Request を発行する。
+- **`develop` 統合デバッグ ＋ 完成後 `develop` → `prime` PR（`prime` 直コミット／直 push 禁止）**: 機能追加・バグ修正・セキュリティ修正・規約更新を問わず、`prime` へ直接コミット／push しない。日常の開発・修正は `develop` ブランチへ集約し、全検証ゲート通過後に `origin/develop` へ push する。実機デバッグおよび追加修正が完了した段階で `develop` → `prime` の Pull Request を発行する。バージョンバンプ・`ank-release` 実行・タグ作成は開発者（司令）が実施し、エージェントは自動実行しない。
 - **Bun ランタイム固定 (`bun --bun`)**: フロントエンド・検証スクリプトには `bun --bun vite` / `bun --bun svelte-check` を標準使用する。
 - **外部 Linter / Formatter 禁止**: ESLint / Prettier / Biome 等を導入せず、Bun 内蔵（`bun check` / `bun fmt` / `bun test`）と `svelte-check` のみを使用する。
 

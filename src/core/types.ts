@@ -56,6 +56,7 @@ export interface TitlebarMenuItem {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
+  /** メニュー右側に表示するショートカット表記ラベル（実際のキーバインド購読は利用側アプリで行う） */
   readonly shortcut?: string;
   readonly badge?: string;
   readonly selected?: boolean;

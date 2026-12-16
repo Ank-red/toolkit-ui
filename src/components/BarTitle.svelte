@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, type Snippet } from "svelte";
+  import { onMount, tick, type Snippet } from "svelte";
   import { getThemeModeIcon, getThemeModeLabel } from "../core/themeControl.ts";
   import {
     applyTitlebarRootCssVars,
@@ -12,6 +12,7 @@
     shouldShowCaptionButtons,
   } from "../core/titlebarLayout.ts";
   import type {
+    CaptionControlsVisibility,
     ResolvedColorMode,
     ThemeMode,
     TitlebarAction,
@@ -22,7 +23,6 @@
     TitlebarPosition,
     TitlebarVisibility,
     TitlebarWindowAdapter,
-    CaptionControlsVisibility,
   } from "../core/types.ts";
   import { TitlebarState } from "../states/titlebarState.svelte.ts";
 
@@ -98,6 +98,10 @@
   });
 
   const effectiveWcoActive = $derived(forceWcoMode ?? state.isWcoActive);
+  const hasSupportedAdapter = $derived(Boolean(windowAdapter?.isSupported()));
+  const useFallbackTauriDragAttr = $derived(
+    !hasSupportedAdapter && state.isTauri,
+  );
   const isVisible = $derived(
     shouldRenderTitlebar({
       visibility,
@@ -109,7 +113,7 @@
     shouldShowCaptionButtons({
       showWindowControls,
       isTauri: state.isTauri,
-      hasAdapter: Boolean(windowAdapter?.isSupported()),
+      hasAdapter: hasSupportedAdapter,
       isWcoActive: effectiveWcoActive,
     }),
   );
@@ -129,30 +133,37 @@
   const themeLabel = $derived(getThemeModeLabel(activeThemeMode));
 
   $effect(() => {
+    const currentSyncRoot = syncRootCssVars;
+    const currentSyncTop = syncBeerCssTop;
+    const currentLegacyVar = legacyHeightCssVar;
     applyTitlebarRootCssVars({
       cssHeight: effectiveCssHeight,
-      syncRootCssVars,
-      syncBeerCssTop,
-      legacyHeightCssVar,
+      syncRootCssVars: currentSyncRoot,
+      syncBeerCssTop: currentSyncTop,
+      legacyHeightCssVar: currentLegacyVar,
     });
+    return () => {
+      resetTitlebarRootCssVars({
+        syncRootCssVars: currentSyncRoot,
+        syncBeerCssTop: currentSyncTop,
+        legacyHeightCssVar: currentLegacyVar,
+      });
+    };
+  });
+
+  $effect(() => {
+    void windowAdapter;
+    state.syncWindowAdapter();
   });
 
   onMount(() => {
     const useInternalTheme =
       showThemeToggle && themeMode === undefined && !onToggleTheme;
-    const cleanup = state.mount({
+    return state.mount({
       enableInternalTheme: useInternalTheme,
       allowSystemTheme,
       themeStorageKey,
     });
-    return () => {
-      cleanup();
-      resetTitlebarRootCssVars({
-        syncRootCssVars,
-        syncBeerCssTop,
-        legacyHeightCssVar,
-      });
-    };
   });
 
   function isSeparator(entry: TitlebarMenuEntry): entry is {
@@ -175,6 +186,161 @@
       state.cycleInternalTheme();
     }
   }
+
+  function findMenuElements(menuId: string): {
+    trigger: HTMLButtonElement | null;
+    items: HTMLButtonElement[];
+  } {
+    if (typeof document === "undefined") {
+      return { trigger: null, items: [] };
+    }
+    let trigger: HTMLButtonElement | null = null;
+    for (const el of document.querySelectorAll<HTMLButtonElement>(
+      "[data-ank-menu-trigger]",
+    )) {
+      if (el.dataset.ankMenuTrigger === menuId) {
+        trigger = el;
+        break;
+      }
+    }
+    let dropdown: HTMLElement | null = null;
+    for (const el of document.querySelectorAll<HTMLElement>(
+      "[data-ank-menu-dropdown]",
+    )) {
+      if (el.dataset.ankMenuDropdown === menuId) {
+        dropdown = el;
+        break;
+      }
+    }
+    const items = dropdown
+      ? Array.from(
+          dropdown.querySelectorAll<HTMLButtonElement>(
+            'button[role="menuitem"]:not(:disabled)',
+          ),
+        )
+      : [];
+    return { trigger, items };
+  }
+
+  async function focusDropdownItem(
+    menuId: string,
+    position: "first" | "last",
+  ): Promise<void> {
+    await tick();
+    const { items } = findMenuElements(menuId);
+    if (items.length === 0) {
+      return;
+    }
+    const target = position === "first" ? items[0] : items[items.length - 1];
+    target?.focus();
+  }
+
+  function moveMenuByDelta(
+    currentMenuId: string,
+    delta: -1 | 1,
+    openAndFocusItem: boolean,
+  ): void {
+    const enabledMenus = menus.filter((m) => !m.disabled);
+    if (enabledMenus.length === 0) {
+      return;
+    }
+    const currentIndex = enabledMenus.findIndex((m) => m.id === currentMenuId);
+    const nextIndex =
+      currentIndex < 0
+        ? 0
+        : (currentIndex + delta + enabledMenus.length) % enabledMenus.length;
+    const nextMenu = enabledMenus[nextIndex];
+    if (!nextMenu) {
+      return;
+    }
+    if (openAndFocusItem || state.openMenuId !== null) {
+      state.openMenu(nextMenu.id);
+      if (openAndFocusItem) {
+        void focusDropdownItem(nextMenu.id, "first");
+      } else {
+        findMenuElements(nextMenu.id).trigger?.focus();
+      }
+    } else {
+      findMenuElements(nextMenu.id).trigger?.focus();
+    }
+  }
+
+  function handleMenuTriggerKeyDown(
+    event: KeyboardEvent,
+    menu: TitlebarMenu,
+  ): void {
+    if (menu.disabled) {
+      return;
+    }
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        state.openMenu(menu.id);
+        void focusDropdownItem(menu.id, "first");
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        state.openMenu(menu.id);
+        void focusDropdownItem(menu.id, "last");
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        moveMenuByDelta(menu.id, 1, false);
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        moveMenuByDelta(menu.id, -1, false);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function handleDropdownKeyDown(
+    event: KeyboardEvent,
+    menu: TitlebarMenu,
+  ): void {
+    const { items } = findMenuElements(menu.id);
+    if (items.length === 0) {
+      return;
+    }
+    const activeIndex = items.findIndex(
+      (item) => item === document.activeElement,
+    );
+    switch (event.key) {
+      case "ArrowDown": {
+        event.preventDefault();
+        const nextIndex =
+          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
+        items[nextIndex]?.focus();
+        break;
+      }
+      case "ArrowUp": {
+        event.preventDefault();
+        const prevIndex = activeIndex <= 0 ? items.length - 1 : activeIndex - 1;
+        items[prevIndex]?.focus();
+        break;
+      }
+      case "Home":
+        event.preventDefault();
+        items[0]?.focus();
+        break;
+      case "End":
+        event.preventDefault();
+        items[items.length - 1]?.focus();
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        moveMenuByDelta(menu.id, 1, true);
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        moveMenuByDelta(menu.id, -1, true);
+        break;
+      default:
+        break;
+    }
+  }
 </script>
 
 {#if isVisible}
@@ -186,7 +352,7 @@
     class:is-wco={effectiveWcoActive && position === "fixed"}
     style={`--ank-tb-h: ${height};`}
     aria-label={ariaLabel}
-    data-tauri-drag-region
+    data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
   >
     <!-- 左側: アプリアイコン・ドロップダウンメニューバー・左寄せ時のタイトル -->
     <div class="ank-titlebar-left" data-ank-titlebar-menu-root data-ank-no-drag>
@@ -219,9 +385,11 @@
                 role="menuitem"
                 aria-haspopup="menu"
                 aria-expanded={state.openMenuId === menu.id}
+                data-ank-menu-trigger={menu.id}
                 disabled={menu.disabled}
                 onclick={() => state.toggleMenu(menu.id)}
                 onmouseenter={() => state.hoverMenu(menu.id)}
+                onkeydown={(event) => handleMenuTriggerKeyDown(event, menu)}
               >
                 <span>{menu.label}</span>
                 {#if menu.dot}
@@ -234,6 +402,8 @@
                 class="no-wrap left ank-dropdown"
                 class:active={state.openMenuId === menu.id}
                 role="menu"
+                data-ank-menu-dropdown={menu.id}
+                onkeydown={(event) => handleDropdownKeyDown(event, menu)}
               >
                 {#each menu.items as entry, idx (entry.id ?? `${menu.id}-sep-${idx}`)}
                   {#if isSeparator(entry)}
@@ -295,14 +465,17 @@
       class="ank-titlebar-drag"
       class:align-left={titleAlign === "left"}
       role="presentation"
-      data-tauri-drag-region
+      data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
       onmousedown={(event) => state.startDrag(event)}
-      ondblclick={() => state.toggleMaximize()}
+      ondblclick={(event) => state.toggleMaximize(event)}
     >
       {#if center}
         {@render center()}
       {:else}
-        <span class="ank-title-text ank-truncate" data-tauri-drag-region>
+        <span
+          class="ank-title-text ank-truncate"
+          data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
+        >
           <span class="bold">{title}</span>
           {#if versionLabel}
             <span class="ank-version-text">{versionLabel}</span>
@@ -328,17 +501,30 @@
                     <i class="tiny" aria-hidden="true">{badge.icon}</i>
                   {/if}
                   <span>{badge.label}</span>
+                  {#if badge.dot}
+                    <span class="ank-indicator-dot primary" aria-hidden="true"
+                    ></span>
+                  {/if}
                 </button>
               {:else}
                 <span
                   class={`chip tiny no-margin ank-chip-compact ${resolveToneChipClass(badge.tone)}`}
                   title={badge.title ?? badge.label}
-                  aria-label={badge.ariaLabel ?? badge.label}
+                  role={badge.ariaLabel && badge.ariaLabel !== badge.label
+                    ? "status"
+                    : undefined}
+                  aria-label={badge.ariaLabel && badge.ariaLabel !== badge.label
+                    ? badge.ariaLabel
+                    : undefined}
                 >
                   {#if badge.icon}
                     <i class="tiny" aria-hidden="true">{badge.icon}</i>
                   {/if}
                   <span>{badge.label}</span>
+                  {#if badge.dot}
+                    <span class="ank-indicator-dot primary" aria-hidden="true"
+                    ></span>
+                  {/if}
                 </span>
               {/if}
             {/each}
@@ -370,6 +556,9 @@
             {#if action.label}
               <span>{action.label}</span>
             {/if}
+            {#if action.badge}
+              <span class="ank-action-badge">{action.badge}</span>
+            {/if}
           </button>
         {:else}
           <button
@@ -384,6 +573,11 @@
           >
             {#if action.icon}
               <i class="tiny" aria-hidden="true">{action.icon}</i>
+            {/if}
+            {#if action.badge}
+              <span class="badge min primary" aria-hidden="true"
+                >{action.badge}</span
+              >
             {/if}
           </button>
         {/if}
@@ -453,7 +647,6 @@
     padding: 0;
     user-select: none;
     z-index: 1000;
-    -webkit-app-region: drag;
   }
 
   .ank-titlebar.is-fixed {
@@ -471,19 +664,25 @@
     position: relative;
   }
 
-  /* PWA Window Controls Overlay 有効時は OS が開放した矩形領域へ自動配置 */
+  /* PWA Window Controls Overlay 有効時は OS が開放した矩形領域へ自動配置し、CSS ドラッグを有効化 */
   .ank-titlebar.is-wco {
     block-size: env(titlebar-area-height, var(--ank-tb-h, 2.25rem));
     inline-size: env(titlebar-area-width, 100%);
     inset-block-start: env(titlebar-area-y, 0px);
     inset-inline-end: auto;
     inset-inline-start: env(titlebar-area-x, 0px);
+    -webkit-app-region: drag;
   }
 
-  .ank-titlebar :global(button),
-  .ank-titlebar :global(a),
-  .ank-titlebar :global(menu),
-  .ank-titlebar [data-ank-no-drag] {
+  .ank-titlebar.is-wco :global(button),
+  .ank-titlebar.is-wco :global(a),
+  .ank-titlebar.is-wco :global(menu),
+  .ank-titlebar.is-wco :global(input),
+  .ank-titlebar.is-wco :global(select),
+  .ank-titlebar.is-wco :global(textarea),
+  .ank-titlebar.is-wco :global(label),
+  .ank-titlebar.is-wco :global([role="button"]),
+  .ank-titlebar.is-wco [data-ank-no-drag] {
     -webkit-app-region: no-drag;
   }
 
@@ -538,6 +737,7 @@
     inset-block-start: 100%;
     inset-inline-end: auto;
     inset-inline-start: 0;
+    max-inline-size: calc(100vw - 1rem);
     min-inline-size: 13.5rem;
     z-index: 1100;
   }
@@ -620,12 +820,20 @@
     padding-inline: 0.5rem;
   }
 
+  .ank-action-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-inline-start: 0.2rem;
+    opacity: 0.85;
+  }
+
   .ank-icon-btn {
     block-size: 1.85rem;
     inline-size: 1.85rem;
     margin: 0;
     min-block-size: 0;
     min-inline-size: 0;
+    position: relative;
   }
 
   .ank-win-btn {

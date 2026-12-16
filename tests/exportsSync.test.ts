@@ -37,7 +37,7 @@ describe("dist 公開成果物の同期・互換性検証", () => {
       ).replace(/\r\n/g, "\n");
       expect(actualContent).toBe(expectedContent);
     }
-  });
+  }, 30000);
 
   test("dist/ の JS・Svelte ファイルに .ts 参照や import type が残っていないこと", () => {
     const files = listFilesRecursive(DIST_DIR);

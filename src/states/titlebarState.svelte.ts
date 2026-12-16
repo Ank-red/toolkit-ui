@@ -10,6 +10,10 @@ import type {
   TitlebarWindowAdapter,
 } from "../core/types.ts";
 
+/** ドラッグ移動・ダブルクリック最大化の対象外とするインタラクティブ要素セレクタ */
+const DRAG_EXCLUDED_SELECTOR =
+  'button, a, menu, input, select, textarea, label, [role="button"], [data-ank-no-drag]';
+
 /** TitlebarState の初期化オプション */
 export interface TitlebarStateOptions {
   /** ウィンドウ操作アダプタ取得関数 */
@@ -29,6 +33,12 @@ export interface TitlebarMountOptions {
   readonly allowSystemTheme?: boolean;
   /** 内蔵テーマの永続化キー */
   readonly themeStorageKey?: string;
+}
+
+function isDragExcludedTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && Boolean(target.closest(DRAG_EXCLUDED_SELECTOR))
+  );
 }
 
 /**
@@ -55,39 +65,32 @@ export class TitlebarState {
 
   private readonly getWindowAdapter: () =>
     TitlebarWindowAdapter | null | undefined;
-  private themeController: ThemeController;
+  private themeController: ThemeController | null = null;
   private readonly onThemeChange?: (
     mode: ThemeMode,
     resolved: ResolvedColorMode,
   ) => void;
+  private mounted = false;
+  private adapterBindGeneration = 0;
+  private unlistenResize: (() => void) | null = null;
+  private boundAdapter: TitlebarWindowAdapter | null = null;
 
   constructor(options: TitlebarStateOptions = {}) {
     this.getWindowAdapter = options.getWindowAdapter ?? (() => null);
     this.onThemeChange = options.onThemeChange;
-    this.themeController = new ThemeController({
-      allowSystem: true,
-    });
-    this.internalThemeMode = this.themeController.mode;
-    this.internalResolvedColorMode = this.themeController.resolved;
   }
 
   /**
-   * 環境判定・WCO 監視・ウィンドウ最大化追従・外クリック／Escape 監視を開始する
+   * 環境判定・WCO 監視・ウィンドウ最大化追従・外クリック／Escape／フォーカス外れ監視を開始する
    * @param options マウント時の内蔵テーマ設定
    * @returns アンマウント時に呼ぶクリーンアップ関数
    */
   mount(options: TitlebarMountOptions = {}): () => void {
+    this.mounted = true;
     this.isTauri = isTauriRuntime();
     this.isWcoActive = isWindowControlsOverlayActive();
-    this.themeController = new ThemeController({
-      storageKey: options.themeStorageKey,
-      allowSystem: options.allowSystemTheme ?? true,
-    });
-    this.internalThemeMode = this.themeController.mode;
-    this.internalResolvedColorMode = this.themeController.resolved;
 
     let disposed = false;
-    let unlistenResize: (() => void) | null = null;
 
     const cleanupWco = observeWindowControlsOverlay((visible) => {
       if (!disposed) {
@@ -97,8 +100,16 @@ export class TitlebarState {
 
     const cleanupSystemTheme = options.enableInternalTheme
       ? (() => {
+          this.themeController = new ThemeController({
+            storageKey: options.themeStorageKey,
+            allowSystem: options.allowSystemTheme ?? true,
+          });
           this.internalThemeMode = this.themeController.restore();
           this.internalResolvedColorMode = this.themeController.resolved;
+          this.onThemeChange?.(
+            this.internalThemeMode,
+            this.internalResolvedColorMode,
+          );
           return this.themeController.observeSystemTheme((mode, resolved) => {
             if (!disposed) {
               this.internalThemeMode = mode;
@@ -109,43 +120,15 @@ export class TitlebarState {
         })()
       : () => {};
 
-    const adapter = this.getWindowAdapter();
-    if (adapter?.isSupported()) {
-      const syncMaximized = async (): Promise<void> => {
-        try {
-          const maximized = await adapter.isMaximized();
-          if (!disposed) {
-            this.isMaximized = maximized;
-          }
-        } catch {
-          // 取得失敗時は現行状態を維持
-        }
-      };
-
-      const initWindowListeners = async (): Promise<void> => {
-        await syncMaximized();
-        try {
-          const unlisten = await adapter.onResized(() => {
-            void syncMaximized();
-          });
-          if (disposed) {
-            unlisten();
-          } else {
-            unlistenResize = unlisten;
-          }
-        } catch {
-          // 非対応環境ではスキップ
-        }
-      };
-
-      void initWindowListeners();
-    }
+    this.syncWindowAdapter();
 
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape" && this.openMenuId !== null) {
+        const closedId = this.openMenuId;
         event.preventDefault();
         event.stopPropagation();
         this.openMenuId = null;
+        this.focusMenuTrigger(closedId);
       }
     };
 
@@ -163,21 +146,116 @@ export class TitlebarState {
       this.openMenuId = null;
     };
 
+    const handleFocusIn = (event: FocusEvent): void => {
+      if (this.openMenuId === null) {
+        return;
+      }
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest("[data-ank-titlebar-menu-root]")
+      ) {
+        return;
+      }
+      this.openMenuId = null;
+    };
+
     if (typeof window !== "undefined") {
       window.addEventListener("keydown", handleKeyDown, true);
       window.addEventListener("pointerdown", handlePointerDown);
+      window.addEventListener("focusin", handleFocusIn);
     }
 
     return () => {
       disposed = true;
+      this.mounted = false;
+      this.adapterBindGeneration += 1;
       cleanupWco();
       cleanupSystemTheme();
-      unlistenResize?.();
+      this.unlistenResize?.();
+      this.unlistenResize = null;
+      this.boundAdapter = null;
       if (typeof window !== "undefined") {
         window.removeEventListener("keydown", handleKeyDown, true);
         window.removeEventListener("pointerdown", handlePointerDown);
+        window.removeEventListener("focusin", handleFocusIn);
       }
     };
+  }
+
+  /**
+   * 現在の `windowAdapter` に合わせて最大化状態同期とリサイズ監視を再購読する
+   */
+  syncWindowAdapter(): void {
+    if (!this.mounted) {
+      return;
+    }
+    const adapter = this.getWindowAdapter() ?? null;
+    if (adapter === this.boundAdapter) {
+      return;
+    }
+
+    this.adapterBindGeneration += 1;
+    const generation = this.adapterBindGeneration;
+    this.unlistenResize?.();
+    this.unlistenResize = null;
+    this.boundAdapter = adapter;
+
+    if (!adapter?.isSupported()) {
+      this.isMaximized = false;
+      return;
+    }
+
+    const syncMaximized = async (): Promise<void> => {
+      try {
+        const maximized = await adapter.isMaximized();
+        if (this.mounted && generation === this.adapterBindGeneration) {
+          this.isMaximized = maximized;
+        }
+      } catch {
+        // 取得失敗時は現行状態を維持
+      }
+    };
+
+    const initWindowListeners = async (): Promise<void> => {
+      await syncMaximized();
+      try {
+        const unlisten = await adapter.onResized(() => {
+          void syncMaximized();
+        });
+        if (!this.mounted || generation !== this.adapterBindGeneration) {
+          unlisten();
+        } else {
+          this.unlistenResize = unlisten;
+        }
+      } catch {
+        // 非対応環境ではスキップ
+      }
+    };
+
+    void initWindowListeners();
+  }
+
+  private focusMenuTrigger(menuId: string): void {
+    if (typeof document === "undefined") {
+      return;
+    }
+    const triggers = document.querySelectorAll<HTMLButtonElement>(
+      "[data-ank-menu-trigger]",
+    );
+    for (const trigger of triggers) {
+      if (trigger.dataset.ankMenuTrigger === menuId) {
+        trigger.focus();
+        return;
+      }
+    }
+  }
+
+  /**
+   * 指定 ID のメニューを開く
+   */
+  openMenu(menuId: string): void {
+    this.openMenuId = menuId;
   }
 
   /**
@@ -210,8 +288,7 @@ export class TitlebarState {
     if (event.button !== 0 || event.detail !== 1) {
       return;
     }
-    const target = event.target;
-    if (target instanceof Element && target.closest("[data-ank-no-drag]")) {
+    if (isDragExcludedTarget(event.target)) {
       return;
     }
     this.openMenuId = null;
@@ -237,7 +314,10 @@ export class TitlebarState {
   /**
    * ウィンドウの最大化と元に戻すを切り替える
    */
-  toggleMaximize(): void {
+  toggleMaximize(event?: MouseEvent): void {
+    if (event && isDragExcludedTarget(event.target)) {
+      return;
+    }
     this.openMenuId = null;
     const adapter = this.getWindowAdapter();
     if (!adapter?.isSupported()) {
@@ -269,6 +349,9 @@ export class TitlebarState {
    */
   cycleInternalTheme(): void {
     this.openMenuId = null;
+    if (!this.themeController) {
+      this.themeController = new ThemeController({ allowSystem: true });
+    }
     const next = this.themeController.cycle();
     this.internalThemeMode = next.mode;
     this.internalResolvedColorMode = next.resolved;

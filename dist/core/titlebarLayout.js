@@ -1,12 +1,6 @@
-/** タイトルバー高さを公開する標準 CSS カスタムプロパティ名 */
 export const TITLEBAR_HEIGHT_CSS_VAR = "--ank-titlebar-height";
-/** タイトルバーとセーフエリアの上端最大値を公開する CSS カスタムプロパティ名 */
 export const SAFE_TOP_CSS_VAR = "--ank-safe-top";
-/** 既定のタイトルバー高さ */
 export const DEFAULT_TITLEBAR_HEIGHT = "2.25rem";
-/**
- * 現在の実行環境と表示モード設定からタイトルバーを描画すべきか判定する
- */
 export function shouldRenderTitlebar(params) {
   switch (params.visibility) {
     case "always":
@@ -19,9 +13,6 @@ export function shouldRenderTitlebar(params) {
       return params.isTauri || params.isWcoActive;
   }
 }
-/**
- * ウィンドウ制御 3 ボタン（最小化・最大化/復元・閉じる）を表示すべきか判定する
- */
 export function shouldShowCaptionButtons(params) {
   switch (params.showWindowControls) {
     case "never":
@@ -29,16 +20,12 @@ export function shouldShowCaptionButtons(params) {
     case "always":
       return true;
     case "auto":
-      // PWA WCO 有効時は OS 側がネイティブボタンを描画するため二重表示を抑止する
       if (params.isWcoActive) {
         return false;
       }
       return params.isTauri || params.hasAdapter;
   }
 }
-/**
- * :root へ設定する --ank-titlebar-height の CSS 値文字列を算出する
- */
 export function computeTitlebarCssHeight(params) {
   if (!params.visible) {
     return "0px";
@@ -49,9 +36,6 @@ export function computeTitlebarCssHeight(params) {
   }
   return baseHeight;
 }
-/**
- * バージョン表記を "vX.Y.Z" 形式へ正規化する（空文字列の場合は空文字のまま返す）
- */
 export function formatVersionLabel(version) {
   const trimmed = version?.trim() ?? "";
   if (!trimmed) {
@@ -61,9 +45,6 @@ export function formatVersionLabel(version) {
     ? trimmed
     : `v${trimmed}`;
 }
-/**
- * トーン種別を BeerCSS v5 標準クラス文字列へ変換する
- */
 export function resolveToneChipClass(tone = "neutral") {
   switch (tone) {
     case "primary":
@@ -80,15 +61,9 @@ export function resolveToneChipClass(tone = "neutral") {
       return "border";
   }
 }
-/**
- * CSS 変数名が安全なカスタムプロパティ形式（`--*`）かどうかを検証する
- */
 export function isValidCssVarName(name) {
   return Boolean(name && /^--[a-zA-Z0-9-_]+$/.test(name));
 }
-/**
- * ドキュメントルートへタイトルバー関連の CSS カスタムプロパティを同期する
- */
 export function applyTitlebarRootCssVars(params) {
   const root =
     params.rootElement ??
@@ -110,9 +85,6 @@ export function applyTitlebarRootCssVars(params) {
     root.style.setProperty(params.legacyHeightCssVar, params.cssHeight);
   }
 }
-/**
- * アンマウント時にタイトルバー関連の CSS カスタムプロパティを初期状態へ戻す
- */
 export function resetTitlebarRootCssVars(params) {
   const root =
     params.rootElement ??

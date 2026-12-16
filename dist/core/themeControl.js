@@ -1,27 +1,13 @@
-/** ThemeController の既定 localStorage キー */
 export const DEFAULT_THEME_STORAGE_KEY = "ankred_toolkit_ui_theme_mode";
-/**
- * 指定モードが有効な ThemeMode かどうかを検証する
- */
 export function isValidThemeMode(value) {
   return value === "light" || value === "dark" || value === "system";
 }
-/**
- * ThemeMode とシステム設定から実効カラーモードを解決する
- * @param mode 現在のテーマモード
- * @param systemPrefersDark OS / ブラウザがダークモード優先かどうか
- */
 export function resolveColorMode(mode, systemPrefersDark) {
   if (mode === "system") {
     return systemPrefersDark ? "dark" : "light";
   }
   return mode;
 }
-/**
- * 次のテーマモードへ進める（2 値トグルまたは 3 値サイクル）
- * @param current 現在のテーマモード
- * @param allowSystem "system" を含めるかどうか
- */
 export function getNextThemeMode(current, allowSystem = true) {
   if (!allowSystem) {
     return current === "dark" ? "light" : "dark";
@@ -35,9 +21,6 @@ export function getNextThemeMode(current, allowSystem = true) {
       return "light";
   }
 }
-/**
- * テーマモードに対応する Material Symbols アイコン名を返す
- */
 export function getThemeModeIcon(mode) {
   switch (mode) {
     case "light":
@@ -48,9 +31,6 @@ export function getThemeModeIcon(mode) {
       return "brightness_auto";
   }
 }
-/**
- * テーマモードに対応する日本語ラベルを返す
- */
 export function getThemeModeLabel(mode) {
   switch (mode) {
     case "light":
@@ -61,9 +41,6 @@ export function getThemeModeLabel(mode) {
       return "システム連動";
   }
 }
-/**
- * BeerCSS v5 のカラーモード（light / dark）をドキュメントへ反映する
- */
 export function applyBeerCssColorMode(resolved) {
   if (typeof ui === "function") {
     ui("mode", resolved);
@@ -73,22 +50,16 @@ export function applyBeerCssColorMode(resolved) {
     document.body.classList.toggle("light", resolved === "light");
   }
 }
-/**
- * BeerCSS v5 のアクセントカラーを反映する
- * @param hexColor `#RRGGBB` 形式のカラー文字列
- */
 export function applyBeerCssThemeColor(hexColor) {
   const trimmed = hexColor.trim();
   if (!/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
     return;
   }
   if (typeof ui === "function") {
-    void ui("theme", trimmed);
+    ui("theme", trimmed);
   }
 }
-/**
- * BeerCSS v5 標準テーマの復元・永続化・システム追従を一元管理するクラス
- */
+
 export class ThemeController {
   storageKey;
   defaultMode;
@@ -105,17 +76,12 @@ export class ThemeController {
         : requestedDefault;
     this.currentMode = this.defaultMode;
   }
-  /** 現在のテーマモード */
   get mode() {
     return this.currentMode;
   }
-  /** 実効カラーモード（light / dark） */
   get resolved() {
     return resolveColorMode(this.currentMode, this.getSystemPrefersDark());
   }
-  /**
-   * localStorage から設定を復元して DOM へ適用する
-   */
   restore() {
     try {
       const saved =
@@ -126,15 +92,10 @@ export class ThemeController {
         this.currentMode =
           !this.allowSystem && saved === "system" ? this.defaultMode : saved;
       }
-    } catch {
-      // ストレージ利用不可時は既定値を使用
-    }
+    } catch {}
     applyBeerCssColorMode(this.resolved);
     return this.currentMode;
   }
-  /**
-   * テーマモードを変更し、永続化と DOM 反映を行う
-   */
   setMode(mode) {
     const normalized =
       !this.allowSystem && mode === "system" ? this.defaultMode : mode;
@@ -145,22 +106,14 @@ export class ThemeController {
       if (typeof localStorage !== "undefined") {
         localStorage.setItem(this.storageKey, normalized);
       }
-    } catch {
-      // ストレージ書き込み不可時は無視
-    }
+    } catch {}
     return nextResolved;
   }
-  /**
-   * 次のテーマモードへ切り替える
-   */
   cycle() {
     const nextMode = getNextThemeMode(this.currentMode, this.allowSystem);
     const resolved = this.setMode(nextMode);
     return { mode: nextMode, resolved };
   }
-  /**
-   * システムテーマ変更の監視を開始し、解除関数を返す
-   */
   observeSystemTheme(onChange) {
     if (
       typeof window === "undefined" ||

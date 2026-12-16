@@ -14,7 +14,7 @@ Tauri v2 デスクトップアプリ、PWA（Window Controls Overlay）、通常
 ```json
 {
   "dependencies": {
-    "@ankred/toolkit-ui": "github:Ank-red/toolkit-ui#prime"
+    "@ankred/toolkit-ui": "^1.0.0"
   }
 }
 ```

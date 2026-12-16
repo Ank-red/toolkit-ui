@@ -27,7 +27,7 @@ toolkit-ui/
 
 ```bash
 bun install               # 依存関係のインストール
-bun update                # 依存パッケージおよび自社 #prime 依存の更新
+bun update                # 依存パッケージの更新
 bun run dev               # ローカル検証プレイグラウンド起動
 bun run build:exports     # 公開用 dist/ を再生成
 bun run check             # dist 再生成 + svelte-check + bun check + bun fmt
@@ -43,7 +43,8 @@ bun run build             # プレイグラウンド本番ビルド検証
 
 ```bash
 bun run changelog
-bun run release:pre -- --no-push
+bun run release pre --no-push     # プレリリース更新
+bun run release patch --no-push   # 安定版パッチ更新
 ```
 
-`prime` ブランチへのマージ時、`.github/workflows/release.yml` が未タグの `-pre.*` バージョンを自動検知し、検証通過後に注釈付きタグおよび GitHub Pre-release を公開します。
+`prime` ブランチへのマージ時、統合ワークフロー（`.github/workflows/ci.yml`）が検証通過後に `ci-release --npm` を実行します。未タグのプレリリース版は注釈付きタグ作成・GitHub Pre-release 公開のみを行い（npm 公開は強制遮断）、未タグの安定版は注釈付きタグ作成・正式版 GitHub Release 公開・npm Trusted Publishing による公開まで自動完走します。

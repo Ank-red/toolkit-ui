@@ -143,6 +143,7 @@
       id: "status",
       label: simMode === "tauri" ? "未保存" : "PWA モード",
       tone: "warning",
+      dot: simMode === "tauri",
     },
   ]);
 
@@ -151,6 +152,7 @@
       id: "notify",
       label: "更新あり",
       icon: "system_update",
+      badge: "1",
       tone: "primary",
       variant: "chip",
       onClick: () => {
@@ -171,23 +173,45 @@
   }
 </script>
 
-<BarTitle
-  title="Sample Workspace App"
-  version="1.0.0-pre.1"
-  subtitle="document.json"
-  icon="widgets"
-  {titleAlign}
-  {visibility}
-  {menus}
-  {badges}
-  {actions}
-  showThemeToggle={true}
-  allowSystemTheme={true}
-  onThemeChange={handleThemeChange}
-  windowAdapter={mockWindowAdapter}
-  {showWindowControls}
-  {forceWcoMode}
-/>
+<div
+  class="wco-sim-stage"
+  class:sim-wco-right={simMode === "wco-right"}
+  class:sim-wco-left={simMode === "wco-left"}
+>
+  {#if simMode === "wco-right"}
+    <div
+      class="wco-sim-caption wco-sim-caption-right surface-container-high"
+      aria-label="OS キャプションボタン領域（Windows 想定）"
+    >
+      <span class="small-text">Win OS</span>
+    </div>
+  {:else if simMode === "wco-left"}
+    <div
+      class="wco-sim-caption wco-sim-caption-left surface-container-high"
+      aria-label="OS キャプションボタン領域（macOS 想定）"
+    >
+      <span class="small-text">Mac OS</span>
+    </div>
+  {/if}
+
+  <BarTitle
+    title="Sample Workspace App"
+    version="1.0.0-pre.1"
+    subtitle="document.json"
+    icon="widgets"
+    {titleAlign}
+    {visibility}
+    {menus}
+    {badges}
+    {actions}
+    showThemeToggle={true}
+    allowSystemTheme={true}
+    onThemeChange={handleThemeChange}
+    windowAdapter={mockWindowAdapter}
+    {showWindowControls}
+    {forceWcoMode}
+  />
+</div>
 
 <main class="responsive playground-main">
   <article class="border">

@@ -1,4 +1,4 @@
-export { mountTitlebar } from "./components/mountTitlebar.ts";
+export { mountTitlebar } from "./mountTitlebar.ts";
 export {
   detectRuntimePlatform,
   isStandaloneDisplayMode,

@@ -41,13 +41,26 @@ export declare class TitlebarState {
   private readonly getWindowAdapter;
   private themeController;
   private readonly onThemeChange?;
+  private mounted;
+  private adapterBindGeneration;
+  private unlistenResize;
+  private boundAdapter;
   constructor(options?: TitlebarStateOptions);
   /**
-   * 環境判定・WCO 監視・ウィンドウ最大化追従・外クリック／Escape 監視を開始する
+   * 環境判定・WCO 監視・ウィンドウ最大化追従・外クリック／Escape／フォーカス外れ監視を開始する
    * @param options マウント時の内蔵テーマ設定
    * @returns アンマウント時に呼ぶクリーンアップ関数
    */
   mount(options?: TitlebarMountOptions): () => void;
+  /**
+   * 現在の `windowAdapter` に合わせて最大化状態同期とリサイズ監視を再購読する
+   */
+  syncWindowAdapter(): void;
+  private focusMenuTrigger;
+  /**
+   * 指定 ID のメニューを開く
+   */
+  openMenu(menuId: string): void;
   /**
    * 指定 ID のメニュー開閉をトグルする
    */
@@ -71,7 +84,7 @@ export declare class TitlebarState {
   /**
    * ウィンドウの最大化と元に戻すを切り替える
    */
-  toggleMaximize(): void;
+  toggleMaximize(event?: MouseEvent): void;
   /**
    * ウィンドウを閉じる
    */

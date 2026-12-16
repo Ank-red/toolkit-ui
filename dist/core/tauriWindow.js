@@ -1,9 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauriRuntime } from "./runtimeEnv.js";
-/**
- * Tauri v2 の現在ウィンドウを操作する TitlebarWindowAdapter を生成する
- * 非 Tauri 環境（通常ブラウザ・PWA 等）では全メソッドが安全な no-op として動作する
- */
 export function createTauriWindowAdapter() {
   return {
     isSupported() {
@@ -25,9 +21,7 @@ export function createTauriWindowAdapter() {
       }
       try {
         await getCurrentWindow().minimize();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
+      } catch {}
     },
     async toggleMaximize() {
       if (!isTauriRuntime()) {
@@ -35,9 +29,7 @@ export function createTauriWindowAdapter() {
       }
       try {
         await getCurrentWindow().toggleMaximize();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
+      } catch {}
     },
     async close() {
       if (!isTauriRuntime()) {
@@ -45,9 +37,7 @@ export function createTauriWindowAdapter() {
       }
       try {
         await getCurrentWindow().close();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
+      } catch {}
     },
     async startDragging() {
       if (!isTauriRuntime()) {
@@ -55,9 +45,7 @@ export function createTauriWindowAdapter() {
       }
       try {
         await getCurrentWindow().startDragging();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
+      } catch {}
     },
     async onResized(handler) {
       if (!isTauriRuntime()) {

@@ -99,7 +99,6 @@
     };
   });
   $effect(() => {
-    void windowAdapter;
     state.syncWindowAdapter();
   });
   onMount(() => {
@@ -177,7 +176,7 @@
     if (openAndFocusItem || state.openMenuId !== null) {
       state.openMenu(nextMenu.id);
       if (openAndFocusItem) {
-        void focusDropdownItem(nextMenu.id, "first");
+        focusDropdownItem(nextMenu.id, "first");
       } else {
         findMenuElements(nextMenu.id).trigger?.focus();
       }
@@ -193,12 +192,12 @@
       case "ArrowDown":
         event.preventDefault();
         state.openMenu(menu.id);
-        void focusDropdownItem(menu.id, "first");
+        focusDropdownItem(menu.id, "first");
         break;
       case "ArrowUp":
         event.preventDefault();
         state.openMenu(menu.id);
-        void focusDropdownItem(menu.id, "last");
+        focusDropdownItem(menu.id, "last");
         break;
       case "ArrowRight":
         event.preventDefault();

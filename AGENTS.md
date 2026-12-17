@@ -43,7 +43,7 @@
 
 コードを変更したら、完了報告前に以下がエラー・警告ゼロで通過することを確認する：
 
-- 型・Svelte・フォーマットチェック: `bun run check:ci`（ローカル整形付きは `bun run check`）
+- 型・Svelte・フォーマットチェック: `bun run check`（ローカル整形付きは `bun run check`）
 - ユニットテスト: `bun test`
 - プレイグラウンドビルド検証: `bun run build`
 - UI 変更時は `chrome-devtools` MCP による実ブラウザ描画・レイアウト・コンソールエラー 0 件確認

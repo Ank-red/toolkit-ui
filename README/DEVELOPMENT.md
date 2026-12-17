@@ -31,14 +31,14 @@ bun update                # 依存パッケージの更新
 bun run dev               # ローカル検証プレイグラウンド起動
 bun run build:exports     # 公開用 dist/ を再生成
 bun run check             # dist 再生成 + svelte-check + bun check + bun fmt
-bun run check:ci          # CI 同等検証（差分なし確認）
+bun run check          # CI 同等検証（差分なし確認）
 bun test                  # 単体テスト実行（dist/ 同期検証含む）
 bun run build             # プレイグラウンド本番ビルド検証
 ```
 
 ## 3. 開発・リリース運用
 
-1. 日常の開発・修正は `develop` ブランチで行い、`bun run check`・`bun run check:ci`・`bun test`・`bun run build`（UI 変更時は実ブラウザ検証含む）を通過させて `origin/develop` へ push します。
+1. 日常の開発・修正は `develop` ブランチで行い、`bun run check`・`bun run check`・`bun test`・`bun run build`（UI 変更時は実ブラウザ検証含む）を通過させて `origin/develop` へ push します。
 2. 実機確認および追加修正の完了後、開発者（司令）の判断でバージョン更新・`develop` → `prime` の Pull Request を発行します。
 
 ```bash

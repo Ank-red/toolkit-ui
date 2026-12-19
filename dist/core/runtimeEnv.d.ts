@@ -1,3 +1,6 @@
+/**
+ * Tauri / PWA（Window Controls Overlay）/ OS プラットフォームの実行環境判定ヘルパー
+ */
 import type { RuntimePlatform } from "./types.js";
 /** Window Controls Overlay を持つ Navigator の最小構造 */
 export interface WcoLikeNavigator {

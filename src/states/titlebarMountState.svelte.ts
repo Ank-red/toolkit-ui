@@ -1,3 +1,6 @@
+/**
+ * `mountTitlebar` 用リアクティブマウントオプションの保持状態（Svelte 5 Runes）
+ */
 import type { TitlebarOptions } from "../core/types.ts";
 
 /**

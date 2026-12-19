@@ -1,3 +1,6 @@
+/**
+ * タイトルバーのドロップダウンメニュー開閉・キーボード移動・項目解決ロジック
+ */
 import type {
   TitlebarMenu,
   TitlebarMenuEntry,

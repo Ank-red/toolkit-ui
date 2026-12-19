@@ -1,3 +1,6 @@
+/**
+ * カラーモード（light / dark / auto）の保存・OS 追従・BeerCSS クラス適用コントローラ
+ */
 import type { ResolvedColorMode, ThemeMode } from "./types.js";
 /** ThemeController の既定 localStorage キー */
 export declare const DEFAULT_THEME_STORAGE_KEY = "ankred_toolkit_ui_theme_mode";

@@ -1,3 +1,6 @@
+/**
+ * Tauri v2 ウィンドウ制御（最小化・最大化・閉じる・ドラッグ）の安全アダプタ
+ */
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauriRuntime } from "./runtimeEnv.ts";
 import type { TitlebarWindowAdapter } from "./types.ts";

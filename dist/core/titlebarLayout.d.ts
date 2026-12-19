@@ -1,3 +1,6 @@
+/**
+ * カスタムタイトルバーの配置位置・キャプションボタン可視性の純粋レイアウト計算
+ */
 import type {
   CaptionControlsVisibility,
   TitlebarPosition,

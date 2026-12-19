@@ -1,3 +1,6 @@
+/**
+ * カラーモード（light / dark / auto）の保存・OS 追従・BeerCSS クラス適用コントローラ
+ */
 import type { ResolvedColorMode, ThemeMode } from "./types.ts";
 
 /** ThemeController の既定 localStorage キー */

@@ -4,6 +4,7 @@ import {
   observeWindowControlsOverlay,
 } from "../core/runtimeEnv.js";
 import { ThemeController } from "../core/themeControl.js";
+import { findMenuTrigger, isInsideMenuRoot } from "../core/titlebarMenu.js";
 const DRAG_EXCLUDED_SELECTOR =
   'button, a, menu, input, select, textarea, label, [role="button"], [data-ank-no-drag]';
 function isDragExcludedTarget(target) {
@@ -72,30 +73,10 @@ export class TitlebarState {
       }
     };
     const handlePointerDown = (event) => {
-      if (this.openMenuId === null) {
-        return;
-      }
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-ank-titlebar-menu-root]")
-      ) {
-        return;
-      }
-      this.openMenuId = null;
+      this.closeMenuIfOutside(event.target);
     };
     const handleFocusIn = (event) => {
-      if (this.openMenuId === null) {
-        return;
-      }
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-ank-titlebar-menu-root]")
-      ) {
-        return;
-      }
-      this.openMenuId = null;
+      this.closeMenuIfOutside(event.target);
     };
     if (typeof window !== "undefined") {
       window.addEventListener("keydown", handleKeyDown, true);
@@ -158,17 +139,14 @@ export class TitlebarState {
     };
     initWindowListeners();
   }
-  focusMenuTrigger(menuId) {
-    if (typeof document === "undefined") {
+  closeMenuIfOutside(target) {
+    if (this.openMenuId === null || isInsideMenuRoot(target)) {
       return;
     }
-    const triggers = document.querySelectorAll("[data-ank-menu-trigger]");
-    for (const trigger of triggers) {
-      if (trigger.dataset.ankMenuTrigger === menuId) {
-        trigger.focus();
-        return;
-      }
-    }
+    this.openMenuId = null;
+  }
+  focusMenuTrigger(menuId) {
+    findMenuTrigger(menuId)?.focus();
   }
   openMenu(menuId) {
     this.openMenuId = menuId;

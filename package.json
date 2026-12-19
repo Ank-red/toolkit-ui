@@ -60,6 +60,10 @@
       "types": "./dist/core/themeControl.d.ts",
       "default": "./dist/core/themeControl.js"
     },
+    "./changelog": {
+      "types": "./dist/core/changelogGroup.d.ts",
+      "default": "./dist/core/changelogGroup.js"
+    },
     "./types": {
       "types": "./dist/core/types.d.ts",
       "default": "./dist/core/types.js"

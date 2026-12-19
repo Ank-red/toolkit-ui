@@ -11,49 +11,22 @@
     shouldRenderTitlebar,
     shouldShowCaptionButtons,
   } from "../core/titlebarLayout.ts";
+  import {
+    findMenuElements,
+    findMenuTrigger,
+    isMenuSeparator,
+    resolveAdjacentMenuId,
+    resolveDropdownKeyAction,
+    resolveMenuTriggerKeyAction,
+  } from "../core/titlebarMenu.ts";
   import type {
-    CaptionControlsVisibility,
-    ResolvedColorMode,
     ThemeMode,
-    TitlebarAction,
-    TitlebarAlign,
-    TitlebarBadge,
     TitlebarMenu,
-    TitlebarMenuEntry,
-    TitlebarPosition,
-    TitlebarVisibility,
-    TitlebarWindowAdapter,
+    TitlebarOptions,
   } from "../core/types.ts";
   import { TitlebarState } from "../states/titlebarState.svelte.ts";
 
-  interface Props {
-    title: string;
-    version?: string;
-    subtitle?: string;
-    icon?: string;
-    iconSrc?: string;
-    iconAlt?: string;
-    titleAlign?: TitlebarAlign;
-    visibility?: TitlebarVisibility;
-    position?: TitlebarPosition;
-    height?: string;
-    surfaceClass?: string;
-    menus?: readonly TitlebarMenu[];
-    badges?: readonly TitlebarBadge[];
-    actions?: readonly TitlebarAction[];
-    showThemeToggle?: boolean;
-    themeMode?: ThemeMode;
-    allowSystemTheme?: boolean;
-    themeStorageKey?: string;
-    onToggleTheme?: () => void;
-    onThemeChange?: (mode: ThemeMode, resolved: ResolvedColorMode) => void;
-    windowAdapter?: TitlebarWindowAdapter | null;
-    showWindowControls?: CaptionControlsVisibility;
-    syncRootCssVars?: boolean;
-    syncBeerCssTop?: boolean;
-    legacyHeightCssVar?: string;
-    forceWcoMode?: boolean;
-    ariaLabel?: string;
+  interface Props extends TitlebarOptions {
     leading?: Snippet;
     center?: Snippet;
     trailing?: Snippet;
@@ -166,13 +139,6 @@
     });
   });
 
-  function isSeparator(entry: TitlebarMenuEntry): entry is {
-    readonly kind: "separator";
-    readonly id?: string;
-  } {
-    return entry.kind === "separator";
-  }
-
   function handleMenuItemSelect(action?: () => void): void {
     state.closeMenu();
     action?.();
@@ -187,50 +153,12 @@
     }
   }
 
-  function findMenuElements(menuId: string): {
-    trigger: HTMLButtonElement | null;
-    items: HTMLButtonElement[];
-  } {
-    if (typeof document === "undefined") {
-      return { trigger: null, items: [] };
-    }
-    let trigger: HTMLButtonElement | null = null;
-    for (const el of document.querySelectorAll<HTMLButtonElement>(
-      "[data-ank-menu-trigger]",
-    )) {
-      if (el.dataset.ankMenuTrigger === menuId) {
-        trigger = el;
-        break;
-      }
-    }
-    let dropdown: HTMLElement | null = null;
-    for (const el of document.querySelectorAll<HTMLElement>(
-      "[data-ank-menu-dropdown]",
-    )) {
-      if (el.dataset.ankMenuDropdown === menuId) {
-        dropdown = el;
-        break;
-      }
-    }
-    const items = dropdown
-      ? Array.from(
-          dropdown.querySelectorAll<HTMLButtonElement>(
-            'button[role="menuitem"]:not(:disabled)',
-          ),
-        )
-      : [];
-    return { trigger, items };
-  }
-
   async function focusDropdownItem(
     menuId: string,
     position: "first" | "last",
   ): Promise<void> {
     await tick();
     const { items } = findMenuElements(menuId);
-    if (items.length === 0) {
-      return;
-    }
     const target = position === "first" ? items[0] : items[items.length - 1];
     target?.focus();
   }
@@ -240,29 +168,18 @@
     delta: -1 | 1,
     openAndFocusItem: boolean,
   ): void {
-    const enabledMenus = menus.filter((m) => !m.disabled);
-    if (enabledMenus.length === 0) {
-      return;
-    }
-    const currentIndex = enabledMenus.findIndex((m) => m.id === currentMenuId);
-    const nextIndex =
-      currentIndex < 0
-        ? 0
-        : (currentIndex + delta + enabledMenus.length) % enabledMenus.length;
-    const nextMenu = enabledMenus[nextIndex];
-    if (!nextMenu) {
+    const nextMenuId = resolveAdjacentMenuId(menus, currentMenuId, delta);
+    if (!nextMenuId) {
       return;
     }
     if (openAndFocusItem || state.openMenuId !== null) {
-      state.openMenu(nextMenu.id);
+      state.openMenu(nextMenuId);
       if (openAndFocusItem) {
-        void focusDropdownItem(nextMenu.id, "first");
-      } else {
-        findMenuElements(nextMenu.id).trigger?.focus();
+        void focusDropdownItem(nextMenuId, "first");
+        return;
       }
-    } else {
-      findMenuElements(nextMenu.id).trigger?.focus();
     }
+    findMenuTrigger(nextMenuId)?.focus();
   }
 
   function handleMenuTriggerKeyDown(
@@ -272,27 +189,16 @@
     if (menu.disabled) {
       return;
     }
-    switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        state.openMenu(menu.id);
-        void focusDropdownItem(menu.id, "first");
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        state.openMenu(menu.id);
-        void focusDropdownItem(menu.id, "last");
-        break;
-      case "ArrowRight":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, 1, false);
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, -1, false);
-        break;
-      default:
-        break;
+    const action = resolveMenuTriggerKeyAction(event.key);
+    if (!action) {
+      return;
+    }
+    event.preventDefault();
+    if (action.type === "open-item") {
+      state.openMenu(menu.id);
+      void focusDropdownItem(menu.id, action.position);
+    } else {
+      moveMenuByDelta(menu.id, action.delta, false);
     }
   }
 
@@ -307,38 +213,19 @@
     const activeIndex = items.findIndex(
       (item) => item === document.activeElement,
     );
-    switch (event.key) {
-      case "ArrowDown": {
-        event.preventDefault();
-        const nextIndex =
-          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
-        items[nextIndex]?.focus();
-        break;
-      }
-      case "ArrowUp": {
-        event.preventDefault();
-        const prevIndex = activeIndex <= 0 ? items.length - 1 : activeIndex - 1;
-        items[prevIndex]?.focus();
-        break;
-      }
-      case "Home":
-        event.preventDefault();
-        items[0]?.focus();
-        break;
-      case "End":
-        event.preventDefault();
-        items[items.length - 1]?.focus();
-        break;
-      case "ArrowRight":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, 1, true);
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, -1, true);
-        break;
-      default:
-        break;
+    const action = resolveDropdownKeyAction(
+      event.key,
+      activeIndex,
+      items.length,
+    );
+    if (!action) {
+      return;
+    }
+    event.preventDefault();
+    if (action.type === "focus-index") {
+      items[action.index]?.focus();
+    } else {
+      moveMenuByDelta(menu.id, action.delta, true);
     }
   }
 </script>
@@ -406,7 +293,7 @@
                 onkeydown={(event) => handleDropdownKeyDown(event, menu)}
               >
                 {#each menu.items as entry, idx (entry.id ?? `${menu.id}-sep-${idx}`)}
-                  {#if isSeparator(entry)}
+                  {#if isMenuSeparator(entry)}
                     <li class="ank-menu-sep" role="separator">
                       <hr class="small" />
                     </li>

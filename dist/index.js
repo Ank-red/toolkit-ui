@@ -1,5 +1,13 @@
 export { mountTitlebar } from "./mountTitlebar.js";
 export {
+  CHANGELOG_CATEGORY_META,
+  classifyChangelogCommit,
+  DEFAULT_CHANGELOG_CATEGORY_ORDER,
+  groupChangelogCommits,
+  parseChangelogEntry,
+  stripChangelogPrefix,
+} from "./core/changelogGroup.js";
+export {
   detectRuntimePlatform,
   isStandaloneDisplayMode,
   isTauriRuntime,
@@ -14,6 +22,7 @@ export {
   getThemeModeIcon,
   getThemeModeLabel,
   isValidThemeMode,
+  normalizeThemeMode,
   resolveColorMode,
   ThemeController,
 } from "./core/themeControl.js";

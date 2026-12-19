@@ -56,6 +56,7 @@ export declare class TitlebarState {
    * 現在の `windowAdapter` に合わせて最大化状態同期とリサイズ監視を再購読する
    */
   syncWindowAdapter(): void;
+  private closeMenuIfOutside;
   private focusMenuTrigger;
   /**
    * 指定 ID のメニューを開く

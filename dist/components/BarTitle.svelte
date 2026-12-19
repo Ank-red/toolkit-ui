@@ -11,6 +11,14 @@
     shouldRenderTitlebar,
     shouldShowCaptionButtons,
   } from "../core/titlebarLayout.js";
+  import {
+    findMenuElements,
+    findMenuTrigger,
+    isMenuSeparator,
+    resolveAdjacentMenuId,
+    resolveDropdownKeyAction,
+    resolveMenuTriggerKeyAction,
+  } from "../core/titlebarMenu.js";
   import { TitlebarState } from "../states/titlebarState.svelte.js";
   let {
     title,
@@ -110,9 +118,6 @@
       themeStorageKey,
     });
   });
-  function isSeparator(entry) {
-    return entry.kind === "separator";
-  }
   function handleMenuItemSelect(action) {
     state.closeMenu();
     action?.();
@@ -125,90 +130,40 @@
       state.cycleInternalTheme();
     }
   }
-  function findMenuElements(menuId) {
-    if (typeof document === "undefined") {
-      return { trigger: null, items: [] };
-    }
-    let trigger = null;
-    for (const el of document.querySelectorAll("[data-ank-menu-trigger]")) {
-      if (el.dataset.ankMenuTrigger === menuId) {
-        trigger = el;
-        break;
-      }
-    }
-    let dropdown = null;
-    for (const el of document.querySelectorAll("[data-ank-menu-dropdown]")) {
-      if (el.dataset.ankMenuDropdown === menuId) {
-        dropdown = el;
-        break;
-      }
-    }
-    const items = dropdown
-      ? Array.from(
-          dropdown.querySelectorAll('button[role="menuitem"]:not(:disabled)'),
-        )
-      : [];
-    return { trigger, items };
-  }
   async function focusDropdownItem(menuId, position) {
     await tick();
     const { items } = findMenuElements(menuId);
-    if (items.length === 0) {
-      return;
-    }
     const target = position === "first" ? items[0] : items[items.length - 1];
     target?.focus();
   }
   function moveMenuByDelta(currentMenuId, delta, openAndFocusItem) {
-    const enabledMenus = menus.filter((m) => !m.disabled);
-    if (enabledMenus.length === 0) {
-      return;
-    }
-    const currentIndex = enabledMenus.findIndex((m) => m.id === currentMenuId);
-    const nextIndex =
-      currentIndex < 0
-        ? 0
-        : (currentIndex + delta + enabledMenus.length) % enabledMenus.length;
-    const nextMenu = enabledMenus[nextIndex];
-    if (!nextMenu) {
+    const nextMenuId = resolveAdjacentMenuId(menus, currentMenuId, delta);
+    if (!nextMenuId) {
       return;
     }
     if (openAndFocusItem || state.openMenuId !== null) {
-      state.openMenu(nextMenu.id);
+      state.openMenu(nextMenuId);
       if (openAndFocusItem) {
-        focusDropdownItem(nextMenu.id, "first");
-      } else {
-        findMenuElements(nextMenu.id).trigger?.focus();
+        focusDropdownItem(nextMenuId, "first");
+        return;
       }
-    } else {
-      findMenuElements(nextMenu.id).trigger?.focus();
     }
+    findMenuTrigger(nextMenuId)?.focus();
   }
   function handleMenuTriggerKeyDown(event, menu) {
     if (menu.disabled) {
       return;
     }
-    switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        state.openMenu(menu.id);
-        focusDropdownItem(menu.id, "first");
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        state.openMenu(menu.id);
-        focusDropdownItem(menu.id, "last");
-        break;
-      case "ArrowRight":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, 1, false);
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, -1, false);
-        break;
-      default:
-        break;
+    const action = resolveMenuTriggerKeyAction(event.key);
+    if (!action) {
+      return;
+    }
+    event.preventDefault();
+    if (action.type === "open-item") {
+      state.openMenu(menu.id);
+      focusDropdownItem(menu.id, action.position);
+    } else {
+      moveMenuByDelta(menu.id, action.delta, false);
     }
   }
   function handleDropdownKeyDown(event, menu) {
@@ -219,38 +174,19 @@
     const activeIndex = items.findIndex(
       (item) => item === document.activeElement,
     );
-    switch (event.key) {
-      case "ArrowDown": {
-        event.preventDefault();
-        const nextIndex =
-          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
-        items[nextIndex]?.focus();
-        break;
-      }
-      case "ArrowUp": {
-        event.preventDefault();
-        const prevIndex = activeIndex <= 0 ? items.length - 1 : activeIndex - 1;
-        items[prevIndex]?.focus();
-        break;
-      }
-      case "Home":
-        event.preventDefault();
-        items[0]?.focus();
-        break;
-      case "End":
-        event.preventDefault();
-        items[items.length - 1]?.focus();
-        break;
-      case "ArrowRight":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, 1, true);
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        moveMenuByDelta(menu.id, -1, true);
-        break;
-      default:
-        break;
+    const action = resolveDropdownKeyAction(
+      event.key,
+      activeIndex,
+      items.length,
+    );
+    if (!action) {
+      return;
+    }
+    event.preventDefault();
+    if (action.type === "focus-index") {
+      items[action.index]?.focus();
+    } else {
+      moveMenuByDelta(menu.id, action.delta, true);
     }
   }
 </script>
@@ -318,7 +254,7 @@
                 onkeydown={(event) => handleDropdownKeyDown(event, menu)}
               >
                 {#each menu.items as entry, idx (entry.id ?? `${menu.id}-sep-${idx}`)}
-                  {#if isSeparator(entry)}
+                  {#if isMenuSeparator(entry)}
                     <li class="ank-menu-sep" role="separator">
                       <hr class="small" />
                     </li>

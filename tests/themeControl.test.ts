@@ -4,6 +4,7 @@ import {
   getThemeModeIcon,
   getThemeModeLabel,
   isValidThemeMode,
+  normalizeThemeMode,
   resolveColorMode,
   ThemeController,
 } from "../src/core/themeControl.ts";
@@ -15,6 +16,17 @@ describe("themeControl", () => {
     expect(isValidThemeMode("system")).toBe(true);
     expect(isValidThemeMode("auto")).toBe(false);
     expect(isValidThemeMode(null)).toBe(false);
+  });
+
+  test("旧 auto 値を含むテーマモードの正規化", () => {
+    expect(normalizeThemeMode("light")).toBe("light");
+    expect(normalizeThemeMode("dark")).toBe("dark");
+    expect(normalizeThemeMode("system")).toBe("system");
+    expect(normalizeThemeMode("auto")).toBe("system");
+    expect(normalizeThemeMode("unknown")).toBe("system");
+    expect(normalizeThemeMode(null)).toBe("system");
+    expect(normalizeThemeMode(undefined, "dark")).toBe("dark");
+    expect(normalizeThemeMode("invalid", "light")).toBe("light");
   });
 
   test("実効カラーモードの解決", () => {

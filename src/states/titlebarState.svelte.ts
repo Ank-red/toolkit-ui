@@ -4,6 +4,7 @@ import {
   observeWindowControlsOverlay,
 } from "../core/runtimeEnv.ts";
 import { ThemeController } from "../core/themeControl.ts";
+import { findMenuTrigger, isInsideMenuRoot } from "../core/titlebarMenu.ts";
 import type {
   ResolvedColorMode,
   ThemeMode,
@@ -133,31 +134,11 @@ export class TitlebarState {
     };
 
     const handlePointerDown = (event: PointerEvent): void => {
-      if (this.openMenuId === null) {
-        return;
-      }
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-ank-titlebar-menu-root]")
-      ) {
-        return;
-      }
-      this.openMenuId = null;
+      this.closeMenuIfOutside(event.target);
     };
 
     const handleFocusIn = (event: FocusEvent): void => {
-      if (this.openMenuId === null) {
-        return;
-      }
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-ank-titlebar-menu-root]")
-      ) {
-        return;
-      }
-      this.openMenuId = null;
+      this.closeMenuIfOutside(event.target);
     };
 
     if (typeof window !== "undefined") {
@@ -236,19 +217,15 @@ export class TitlebarState {
     void initWindowListeners();
   }
 
-  private focusMenuTrigger(menuId: string): void {
-    if (typeof document === "undefined") {
+  private closeMenuIfOutside(target: EventTarget | null): void {
+    if (this.openMenuId === null || isInsideMenuRoot(target)) {
       return;
     }
-    const triggers = document.querySelectorAll<HTMLButtonElement>(
-      "[data-ank-menu-trigger]",
-    );
-    for (const trigger of triggers) {
-      if (trigger.dataset.ankMenuTrigger === menuId) {
-        trigger.focus();
-        return;
-      }
-    }
+    this.openMenuId = null;
+  }
+
+  private focusMenuTrigger(menuId: string): void {
+    findMenuTrigger(menuId)?.focus();
   }
 
   /**

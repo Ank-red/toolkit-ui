@@ -2,6 +2,15 @@ export const DEFAULT_THEME_STORAGE_KEY = "ankred_toolkit_ui_theme_mode";
 export function isValidThemeMode(value) {
   return value === "light" || value === "dark" || value === "system";
 }
+export function normalizeThemeMode(raw, fallback = "system") {
+  if (raw === "auto" || raw === "system") {
+    return "system";
+  }
+  if (raw === "light" || raw === "dark") {
+    return raw;
+  }
+  return fallback;
+}
 export function resolveColorMode(mode, systemPrefersDark) {
   if (mode === "system") {
     return systemPrefersDark ? "dark" : "light";

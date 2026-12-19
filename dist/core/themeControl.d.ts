@@ -15,6 +15,15 @@ export interface ThemeControllerOptions {
  */
 export declare function isValidThemeMode(value: unknown): value is ThemeMode;
 /**
+ * 永続化値や旧形式のテーマ指定（旧 `"auto"` 等）を安全な ThemeMode へ正規化する
+ * @param raw 入力値（文字列以外や未定義も許容）
+ * @param fallback 無効値だった場合のフォールバック（既定: `"system"`）
+ */
+export declare function normalizeThemeMode(
+  raw: unknown,
+  fallback?: ThemeMode,
+): ThemeMode;
+/**
  * ThemeMode とシステム設定から実効カラーモードを解決する
  * @param mode 現在のテーマモード
  * @param systemPrefersDark OS / ブラウザがダークモード優先かどうか

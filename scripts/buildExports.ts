@@ -42,16 +42,19 @@ const PLAYGROUND_EXCLUDED_FILES = new Set([
   "app.d.ts",
 ]);
 
-/** `BarTitle.svelte` 用の標準 Svelte 5 Component 型定義 */
-const BAR_TITLE_DTS = `import type { Component, Snippet } from "svelte";
-import type { TitlebarOptions } from "../core/types.js";
-
-/** BarTitle コンポーネントが受け取る Props */
+/** `BarTitleProps` の単一ソース型定義本体 */
+const BAR_TITLE_PROPS_DTS = `/** BarTitle コンポーネントが受け取る Props */
 export interface BarTitleProps extends TitlebarOptions {
   readonly leading?: Snippet;
   readonly center?: Snippet;
   readonly trailing?: Snippet;
-}
+}`;
+
+/** `BarTitle.svelte` 用の標準 Svelte 5 Component 型定義 */
+const BAR_TITLE_DTS = `import type { Component, Snippet } from "svelte";
+import type { TitlebarOptions } from "../core/types.js";
+
+${BAR_TITLE_PROPS_DTS}
 
 declare const BarTitle: Component<BarTitleProps>;
 export default BarTitle;
@@ -61,12 +64,7 @@ export default BarTitle;
 const SVELTE_ENTRY_DTS = `import type { Component, Snippet } from "svelte";
 import type { TitlebarOptions } from "./core/types.js";
 
-/** BarTitle コンポーネントが受け取る Props */
-export interface BarTitleProps extends TitlebarOptions {
-  readonly leading?: Snippet;
-  readonly center?: Snippet;
-  readonly trailing?: Snippet;
-}
+${BAR_TITLE_PROPS_DTS}
 
 /** Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー */
 export declare const BarTitle: Component<BarTitleProps>;

@@ -1,3 +1,6 @@
+/**
+ * カスタムタイトルバーのリアクティブ状態管理（Svelte 5 Runes）
+ */
 import {
   isTauriRuntime,
   isWindowControlsOverlayActive,

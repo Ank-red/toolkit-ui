@@ -1,3 +1,6 @@
+/**
+ * 更新履歴テキストを接頭辞別（追加・変更・修正・削除）にグルーピングする純粋ヘルパー
+ */
 import type { TitlebarTone } from "./types.ts";
 
 /**

@@ -1,23 +1,103 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import BarTitle from "./components/BarTitle.svelte";
+  import SettingsAboutPanel from "./components/SettingsAboutPanel.svelte";
+  import SettingsDialog from "./components/SettingsDialog.svelte";
   import type {
+    SettingsCategoryItem,
+    SettingsChangelogRelease,
+    SettingsLicenseItem,
     ThemeMode,
     TitlebarAction,
     TitlebarAlign,
     TitlebarBadge,
     TitlebarMenu,
+    TitlebarPosition,
     TitlebarWindowAdapter,
   } from "./core/types.ts";
 
   type SimMode = "tauri" | "wco-right" | "wco-left" | "browser";
 
   let simMode = $state<SimMode>("tauri");
+  let titlebarPosition = $state<TitlebarPosition>("flow");
   let titleAlign = $state<TitlebarAlign>("center");
   let showMenus = $state<boolean>(true);
   let isMaximizedSim = $state<boolean>(false);
+  let settingsOpen = $state<boolean>(false);
+  let activeCategoryId = $state<string>("");
   let lastEvent = $state<string>("準備完了");
   let activeView = $state<"overview" | "editor" | "settings">("overview");
   let themeMode = $state<ThemeMode>("dark");
+
+  const settingsCategories: readonly SettingsCategoryItem[] = [
+    {
+      id: "general",
+      label: "一般",
+      icon: "tune",
+      description: "表示やテーマなどの基本設定",
+    },
+    {
+      id: "appearance",
+      label: "外観",
+      icon: "palette",
+      description: "タイトルバー配置やスクロール表示の確認",
+    },
+    {
+      id: "about",
+      label: "ソフトウェア情報",
+      icon: "info",
+      description: "バージョン・ライセンス・変更履歴",
+    },
+  ];
+
+  const sampleLicenses: readonly SettingsLicenseItem[] = [
+    {
+      name: "Svelte",
+      version: "5.0.0",
+      license: "MIT",
+      copyright: "Copyright (c) Svelte Contributors",
+      url: "https://svelte.dev",
+    },
+    {
+      name: "BeerCSS",
+      version: "5.0.0",
+      license: "MIT",
+      copyright: "Copyright (c) BeerCSS Contributors",
+      url: "https://www.beercss.com",
+    },
+  ];
+
+  const sampleChangelog: readonly SettingsChangelogRelease[] = [
+    {
+      version: "1.2.0",
+      date: "2026-12-22",
+      commits: [
+        { message: "Add: 共通設定ダイアログとソフトウェア情報パネルを追加" },
+        { message: "Add: スクロール領域のシェルと細いスクロールバーを追加" },
+        { message: "Change: ライセンスを MPL-2.0 単一構成へ整理" },
+      ],
+    },
+    {
+      version: "1.1.0",
+      date: "2026-12-10",
+      commits: [
+        { message: "Add: 変更履歴グルーピング補助を追加" },
+        { message: "Fix: 公開成果物の型定義同期を改善" },
+      ],
+    },
+  ];
+
+  onMount(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === ",") {
+        event.preventDefault();
+        settingsOpen = true;
+        lastEvent = "Ctrl+, で設定ダイアログを開いた";
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
 
   const mockWindowAdapter: TitlebarWindowAdapter = {
     isSupported: () => simMode === "tauri",
@@ -102,9 +182,11 @@
                 id: "settings",
                 label: "設定",
                 icon: "settings",
+                shortcut: "Ctrl+,",
                 selected: activeView === "settings",
                 onSelect: () => {
                   activeView = "settings";
+                  settingsOpen = true;
                   lastEvent = "表示 > 設定";
                 },
               },
@@ -129,6 +211,8 @@
                 label: "このアプリについて",
                 icon: "info",
                 onSelect: () => {
+                  activeCategoryId = "about";
+                  settingsOpen = true;
                   lastEvent = "ヘルプ > このアプリについて";
                 },
               },
@@ -174,9 +258,13 @@
 </script>
 
 <div
-  class="wco-sim-stage"
-  class:sim-wco-right={simMode === "wco-right"}
-  class:sim-wco-left={simMode === "wco-left"}
+  class={[
+    "ank-app-shell wco-sim-stage",
+    {
+      "sim-wco-right": simMode === "wco-right",
+      "sim-wco-left": simMode === "wco-left",
+    },
+  ]}
 >
   {#if simMode === "wco-right"}
     <div
@@ -196,9 +284,10 @@
 
   <BarTitle
     title="Sample Workspace App"
-    version="1.0.0-pre.1"
+    version="1.2.0"
     subtitle="document.json"
     icon="widgets"
+    position={forceWcoMode ? "fixed" : titlebarPosition}
     {titleAlign}
     {visibility}
     {menus}
@@ -211,110 +300,239 @@
     {showWindowControls}
     {forceWcoMode}
   />
+
+  <div class="ank-app-scroll">
+    <main class="responsive playground-main">
+      <article class="border">
+        <h5>ANKRED Toolkit UI 検証プレイグラウンド</h5>
+        <p>
+          Tauri デスクトップ・PWA Window Controls Overlay・通常ブラウザの 3
+          環境での タイトルバー表示と BeerCSS
+          テーマ連動を確認するための単体検証画面です。
+        </p>
+
+        <div class="grid">
+          <div class="s12 m6">
+            <h6>動作環境シミュレーション</h6>
+            <nav class="wrap">
+              <button
+                type="button"
+                class={simMode === "tauri" ? "primary" : "border"}
+                onclick={() => {
+                  simMode = "tauri";
+                  lastEvent = "Tauri デスクトップ擬似モードへ切替";
+                }}
+              >
+                <i>desktop_windows</i>
+                <span>Tauri</span>
+              </button>
+              <button
+                type="button"
+                class={simMode === "wco-right" ? "primary" : "border"}
+                onclick={() => {
+                  simMode = "wco-right";
+                  lastEvent = "PWA WCO（右キャプション想定）へ切替";
+                }}
+              >
+                <i>web_asset</i>
+                <span>PWA WCO (Win)</span>
+              </button>
+              <button
+                type="button"
+                class={simMode === "wco-left" ? "primary" : "border"}
+                onclick={() => {
+                  simMode = "wco-left";
+                  lastEvent = "PWA WCO（左キャプション想定）へ切替";
+                }}
+              >
+                <i>laptop_mac</i>
+                <span>PWA WCO (Mac)</span>
+              </button>
+              <button
+                type="button"
+                class={simMode === "browser" ? "primary" : "border"}
+                onclick={() => {
+                  simMode = "browser";
+                  lastEvent = "通常ブラウザ（auto 非表示）へ切替";
+                }}
+              >
+                <i>tab</i>
+                <span>通常ブラウザ</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="s12 m6">
+            <h6>レイアウト・メニュー設定</h6>
+            <nav class="wrap">
+              <button
+                type="button"
+                class={titleAlign === "center" ? "secondary" : "border"}
+                onclick={() => {
+                  titleAlign = "center";
+                }}
+              >
+                中央タイトル
+              </button>
+              <button
+                type="button"
+                class={titleAlign === "left" ? "secondary" : "border"}
+                onclick={() => {
+                  titleAlign = "left";
+                }}
+              >
+                左寄せタイトル
+              </button>
+              <button
+                type="button"
+                class={showMenus ? "secondary" : "border"}
+                onclick={() => {
+                  showMenus = !showMenus;
+                }}
+              >
+                メニューバー: {showMenus ? "ON" : "OFF"}
+              </button>
+              <button
+                type="button"
+                class={titlebarPosition === "flow" ? "secondary" : "border"}
+                onclick={() => {
+                  titlebarPosition =
+                    titlebarPosition === "flow" ? "fixed" : "flow";
+                  lastEvent = `タイトルバー配置: ${titlebarPosition}`;
+                }}
+              >
+                配置: {titlebarPosition}
+              </button>
+              <button
+                type="button"
+                class="primary"
+                onclick={() => {
+                  settingsOpen = true;
+                  lastEvent = "設定ダイアログを開いた";
+                }}
+              >
+                <i>settings</i>
+                <span>設定ダイアログ</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <div class="space"></div>
+
+        <article class="surface-container">
+          <nav class="wrap">
+            <span class="chip border">現在画面: {activeView}</span>
+            <span class="chip border">テーマ: {themeMode}</span>
+            <span class="chip border"
+              >最大化: {isMaximizedSim ? "ON" : "OFF"}</span
+            >
+            <span class="chip border">配置: {titlebarPosition}</span>
+            <span class="chip fill primary">最新イベント: {lastEvent}</span>
+          </nav>
+        </article>
+
+        <div class="playground-scroll-demo">
+          {#each [1, 2, 3, 4, 5, 6] as idx (idx)}
+            <article class="surface-container-low">
+              <h6>スクロール確認カード {idx}</h6>
+              <p>
+                `.ank-app-shell` と `.ank-app-scroll` により、縦スクロール時にも
+                タイトルバー右端へスクロールバーが重ならないことを確認できます。
+              </p>
+            </article>
+          {/each}
+        </div>
+      </article>
+    </main>
+  </div>
 </div>
 
-<main class="responsive playground-main">
-  <article class="border">
-    <h5>ANKRED Toolkit UI 検証プレイグラウンド</h5>
-    <p>
-      Tauri デスクトップ・PWA Window Controls Overlay・通常ブラウザの 3 環境での
-      タイトルバー表示と BeerCSS テーマ連動を確認するための単体検証画面です。
-    </p>
-
-    <div class="grid">
-      <div class="s12 m6">
-        <h6>動作環境シミュレーション</h6>
-        <nav class="wrap">
-          <button
-            type="button"
-            class={simMode === "tauri" ? "primary" : "border"}
-            onclick={() => {
-              simMode = "tauri";
-              lastEvent = "Tauri デスクトップ擬似モードへ切替";
-            }}
-          >
-            <i>desktop_windows</i>
-            <span>Tauri</span>
-          </button>
-          <button
-            type="button"
-            class={simMode === "wco-right" ? "primary" : "border"}
-            onclick={() => {
-              simMode = "wco-right";
-              lastEvent = "PWA WCO（右キャプション想定）へ切替";
-            }}
-          >
-            <i>web_asset</i>
-            <span>PWA WCO (Win)</span>
-          </button>
-          <button
-            type="button"
-            class={simMode === "wco-left" ? "primary" : "border"}
-            onclick={() => {
-              simMode = "wco-left";
-              lastEvent = "PWA WCO（左キャプション想定）へ切替";
-            }}
-          >
-            <i>laptop_mac</i>
-            <span>PWA WCO (Mac)</span>
-          </button>
-          <button
-            type="button"
-            class={simMode === "browser" ? "primary" : "border"}
-            onclick={() => {
-              simMode = "browser";
-              lastEvent = "通常ブラウザ（auto 非表示）へ切替";
-            }}
-          >
-            <i>tab</i>
-            <span>通常ブラウザ</span>
-          </button>
-        </nav>
-      </div>
-
-      <div class="s12 m6">
-        <h6>レイアウト・メニュー設定</h6>
-        <nav class="wrap">
-          <button
-            type="button"
-            class={titleAlign === "center" ? "secondary" : "border"}
-            onclick={() => {
-              titleAlign = "center";
-            }}
-          >
-            中央タイトル
-          </button>
-          <button
-            type="button"
-            class={titleAlign === "left" ? "secondary" : "border"}
-            onclick={() => {
-              titleAlign = "left";
-            }}
-          >
-            左寄せタイトル
-          </button>
-          <button
-            type="button"
-            class={showMenus ? "secondary" : "border"}
-            onclick={() => {
-              showMenus = !showMenus;
-            }}
-          >
-            メニューバー: {showMenus ? "ON" : "OFF"}
-          </button>
-        </nav>
-      </div>
-    </div>
-
-    <div class="space"></div>
-
-    <article class="surface-container">
+<SettingsDialog
+  bind:open={settingsOpen}
+  bind:activeCategoryId
+  categories={settingsCategories}
+  title="アプリケーション設定"
+  onClose={() => {
+    lastEvent = "設定ダイアログを閉じた";
+  }}
+>
+  {#snippet panel(category)}
+    {#if category.id === "general"}
+      <p>基本設定カテゴリのサンプル表示です。</p>
       <nav class="wrap">
-        <span class="chip border">現在画面: {activeView}</span>
-        <span class="chip border">テーマ: {themeMode}</span>
-        <span class="chip border">最大化: {isMaximizedSim ? "ON" : "OFF"}</span>
-        <span class="chip fill primary">最新イベント: {lastEvent}</span>
+        <button
+          type="button"
+          class={titleAlign === "center" ? "primary" : "border"}
+          onclick={() => {
+            titleAlign = "center";
+          }}
+        >
+          中央タイトル
+        </button>
+        <button
+          type="button"
+          class={titleAlign === "left" ? "primary" : "border"}
+          onclick={() => {
+            titleAlign = "left";
+          }}
+        >
+          左寄せタイトル
+        </button>
       </nav>
-    </article>
-  </article>
-</main>
+    {:else if category.id === "appearance"}
+      <p>タイトルバーの配置モードを切り替えて挙動を確認できます。</p>
+      <nav class="wrap">
+        <button
+          type="button"
+          class={titlebarPosition === "flow" ? "primary" : "border"}
+          onclick={() => {
+            titlebarPosition = "flow";
+          }}
+        >
+          flow（上端フロー）
+        </button>
+        <button
+          type="button"
+          class={titlebarPosition === "fixed" ? "primary" : "border"}
+          onclick={() => {
+            titlebarPosition = "fixed";
+          }}
+        >
+          fixed（固定オーバーレイ）
+        </button>
+      </nav>
+    {:else if category.id === "about"}
+      <SettingsAboutPanel
+        appName="Sample Workspace App"
+        version="1.2.0"
+        description="共通設定ダイアログおよびソフトウェア情報パネルの検証サンプル。"
+        icon="widgets"
+        license="MPL-2.0"
+        licenseUrl="https://www.mozilla.org/MPL/2.0/"
+        author="ANKRED"
+        authorUrl="https://ank.red"
+        repositoryUrl="https://github.com/Ank-red/toolkit-ui"
+        repositoryLabel="Ank-red/toolkit-ui"
+        licenses={sampleLicenses}
+        changelog={sampleChangelog}
+      >
+        {#snippet updateSection()}
+          <nav class="wrap">
+            <span class="chip border">最新バージョンです</span>
+            <button
+              type="button"
+              class="border"
+              onclick={() => {
+                lastEvent = "更新確認を実行";
+              }}
+            >
+              <i>refresh</i>
+              <span>更新を確認</span>
+            </button>
+          </nav>
+        {/snippet}
+      </SettingsAboutPanel>
+    {/if}
+  {/snippet}
+</SettingsDialog>

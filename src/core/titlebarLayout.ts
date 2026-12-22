@@ -120,11 +120,20 @@ export function isValidCssVarName(name?: string): name is string {
 }
 
 /**
+ * タイトルバーの配置モードが通常ドキュメントフロー配置（`"static"` または `"flow"`）かどうかを判定する
+ */
+export function isFlowTitlebarPosition(position: TitlebarPosition): boolean {
+  return position === "static" || position === "flow";
+}
+
+/**
  * ドキュメントルートへタイトルバー関連の CSS カスタムプロパティを同期する
  */
 export function applyTitlebarRootCssVars(params: {
   readonly cssHeight: string;
   readonly syncRootCssVars: boolean;
+  /** --ank-safe-top にタイトルバー高さを含めるかどうか（省略時は true、フロー配置での二重パディング抑止時は false） */
+  readonly syncSafeTop?: boolean;
   readonly syncBeerCssTop: boolean;
   readonly legacyHeightCssVar?: string;
   readonly rootElement?: HTMLElement | null;
@@ -135,11 +144,14 @@ export function applyTitlebarRootCssVars(params: {
   if (!root) {
     return;
   }
+  const includeSafeTop = params.syncSafeTop ?? true;
   if (params.syncRootCssVars) {
     root.style.setProperty(TITLEBAR_HEIGHT_CSS_VAR, params.cssHeight);
     root.style.setProperty(
       SAFE_TOP_CSS_VAR,
-      `max(env(safe-area-inset-top, 0px), var(${TITLEBAR_HEIGHT_CSS_VAR}, 0px))`,
+      includeSafeTop
+        ? `max(env(safe-area-inset-top, 0px), var(${TITLEBAR_HEIGHT_CSS_VAR}, 0px))`
+        : "env(safe-area-inset-top, 0px)",
     );
   }
   if (params.syncBeerCssTop) {

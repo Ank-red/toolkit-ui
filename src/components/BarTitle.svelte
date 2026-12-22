@@ -6,6 +6,7 @@
     computeTitlebarCssHeight,
     DEFAULT_TITLEBAR_HEIGHT,
     formatVersionLabel,
+    isFlowTitlebarPosition,
     resetTitlebarRootCssVars,
     resolveToneChipClass,
     shouldRenderTitlebar,
@@ -56,6 +57,7 @@
     windowAdapter = null,
     showWindowControls = "auto",
     syncRootCssVars = true,
+    syncSafeTop = undefined,
     syncBeerCssTop = false,
     legacyHeightCssVar = undefined,
     forceWcoMode = undefined,
@@ -98,6 +100,9 @@
       height,
     }),
   );
+  const effectiveSyncSafeTop = $derived(
+    syncSafeTop ?? !isFlowTitlebarPosition(position),
+  );
   const versionLabel = $derived(formatVersionLabel(version));
   const activeThemeMode = $derived<ThemeMode>(
     themeMode ?? state.internalThemeMode,
@@ -107,11 +112,13 @@
 
   $effect(() => {
     const currentSyncRoot = syncRootCssVars;
+    const currentSyncSafeTop = effectiveSyncSafeTop;
     const currentSyncTop = syncBeerCssTop;
     const currentLegacyVar = legacyHeightCssVar;
     applyTitlebarRootCssVars({
       cssHeight: effectiveCssHeight,
       syncRootCssVars: currentSyncRoot,
+      syncSafeTop: currentSyncSafeTop,
       syncBeerCssTop: currentSyncTop,
       legacyHeightCssVar: currentLegacyVar,
     });
@@ -232,11 +239,16 @@
 
 {#if isVisible}
   <header
-    class={`ank-titlebar ${surfaceClass}`}
-    class:is-fixed={position === "fixed"}
-    class:is-sticky={position === "sticky"}
-    class:is-static={position === "static"}
-    class:is-wco={effectiveWcoActive && position === "fixed"}
+    class={[
+      `ank-titlebar ${surfaceClass}`,
+      {
+        "is-fixed": position === "fixed",
+        "is-sticky": position === "sticky",
+        "is-static": position === "static",
+        "is-flow": position === "flow",
+        "is-wco": effectiveWcoActive && position === "fixed",
+      },
+    ]}
     style={`--ank-tb-h: ${height};`}
     aria-label={ariaLabel}
     data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
@@ -267,8 +279,10 @@
             <div class="ank-menu-item">
               <button
                 type="button"
-                class="transparent small ank-menu-trigger"
-                class:active={state.openMenuId === menu.id}
+                class={[
+                  "transparent small ank-menu-trigger",
+                  { active: state.openMenuId === menu.id },
+                ]}
                 role="menuitem"
                 aria-haspopup="menu"
                 aria-expanded={state.openMenuId === menu.id}
@@ -286,8 +300,10 @@
               </button>
 
               <menu
-                class="no-wrap left ank-dropdown"
-                class:active={state.openMenuId === menu.id}
+                class={[
+                  "no-wrap left ank-dropdown",
+                  { active: state.openMenuId === menu.id },
+                ]}
                 role="menu"
                 data-ank-menu-dropdown={menu.id}
                 onkeydown={(event) => handleDropdownKeyDown(event, menu)}
@@ -301,8 +317,10 @@
                     <li>
                       <button
                         type="button"
-                        class="transparent ank-dropdown-btn"
-                        class:bold={entry.selected}
+                        class={[
+                          "transparent ank-dropdown-btn",
+                          { bold: entry.selected },
+                        ]}
                         role="menuitem"
                         disabled={entry.disabled}
                         onclick={() => handleMenuItemSelect(entry.onSelect)}
@@ -349,8 +367,7 @@
 
     <!-- 中央（または左寄せ）: ドラッグ移動領域 & タイトル・バージョン・バッジ -->
     <div
-      class="ank-titlebar-drag"
-      class:align-left={titleAlign === "left"}
+      class={["ank-titlebar-drag", { "align-left": titleAlign === "left" }]}
       role="presentation"
       data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
       onmousedown={(event) => state.startDrag(event)}
@@ -450,8 +467,10 @@
         {:else}
           <button
             type="button"
-            class="transparent square small ank-icon-btn"
-            class:primary-text={action.active}
+            class={[
+              "transparent square small ank-icon-btn",
+              { "primary-text": action.active },
+            ]}
             title={action.title ?? ""}
             aria-label={action.ariaLabel ?? action.title ?? ""}
             aria-pressed={action.active}
@@ -547,7 +566,10 @@
     position: sticky;
   }
 
-  .ank-titlebar.is-static {
+  .ank-titlebar.is-static,
+  .ank-titlebar.is-flow {
+    flex-shrink: 0;
+    inline-size: 100%;
     position: relative;
   }
 

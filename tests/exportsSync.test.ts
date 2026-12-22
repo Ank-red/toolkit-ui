@@ -61,4 +61,29 @@ describe("dist 公開成果物の同期・互換性検証", () => {
       expect(compiled.js.code.length).toBeGreaterThan(0);
     }
   });
+
+  test("dist/styles.css および追加コンポーネント成果物が公開設定と整合していること", () => {
+    const pkg = JSON.parse(
+      readFileSync(path.resolve(REPO_ROOT, "package.json"), "utf8"),
+    ) as { exports: Record<string, unknown> };
+    expect(pkg.exports["./styles.css"]).toBe("./dist/styles.css");
+
+    const distFiles = new Set(listFilesRecursive(DIST_DIR));
+    expect(distFiles.has("styles.css")).toBe(true);
+    expect(distFiles.has("components/SettingsDialog.svelte")).toBe(true);
+    expect(distFiles.has("components/SettingsAboutPanel.svelte")).toBe(true);
+    expect(distFiles.has("components/SettingsDialog.svelte.d.ts")).toBe(true);
+    expect(distFiles.has("components/SettingsAboutPanel.svelte.d.ts")).toBe(
+      true,
+    );
+
+    const cssContent = readFileSync(
+      path.resolve(DIST_DIR, "styles.css"),
+      "utf8",
+    );
+    expect(cssContent).toContain(".ank-app-shell");
+    expect(cssContent).toContain(".ank-app-scroll");
+    expect(cssContent).toContain("scrollbar-width: thin");
+    expect(cssContent).toContain("::-webkit-scrollbar");
+  });
 });

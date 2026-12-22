@@ -64,6 +64,9 @@ export function resolveToneChipClass(tone = "neutral") {
 export function isValidCssVarName(name) {
   return Boolean(name && /^--[a-zA-Z0-9-_]+$/.test(name));
 }
+export function isFlowTitlebarPosition(position) {
+  return position === "static" || position === "flow";
+}
 export function applyTitlebarRootCssVars(params) {
   const root =
     params.rootElement ??
@@ -71,11 +74,14 @@ export function applyTitlebarRootCssVars(params) {
   if (!root) {
     return;
   }
+  const includeSafeTop = params.syncSafeTop ?? true;
   if (params.syncRootCssVars) {
     root.style.setProperty(TITLEBAR_HEIGHT_CSS_VAR, params.cssHeight);
     root.style.setProperty(
       SAFE_TOP_CSS_VAR,
-      `max(env(safe-area-inset-top, 0px), var(${TITLEBAR_HEIGHT_CSS_VAR}, 0px))`,
+      includeSafeTop
+        ? `max(env(safe-area-inset-top, 0px), var(${TITLEBAR_HEIGHT_CSS_VAR}, 0px))`
+        : "env(safe-area-inset-top, 0px)",
     );
   }
   if (params.syncBeerCssTop) {

@@ -21,6 +21,11 @@ export {
   observeWindowControlsOverlay,
 } from "./core/runtimeEnv.ts";
 export {
+  resolveActiveSettingsCategory,
+  sanitizeExternalUrl,
+  SETTINGS_DIALOG_BREAKPOINT_PX,
+} from "./core/settingsDialog.ts";
+export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
   DEFAULT_THEME_STORAGE_KEY,
@@ -38,6 +43,7 @@ export {
   computeTitlebarCssHeight,
   DEFAULT_TITLEBAR_HEIGHT,
   formatVersionLabel,
+  isFlowTitlebarPosition,
   isValidCssVarName,
   resetTitlebarRootCssVars,
   resolveToneChipClass,
@@ -52,6 +58,10 @@ export type {
   MountTitlebarOptions,
   ResolvedColorMode,
   RuntimePlatform,
+  SettingsCategoryItem,
+  SettingsChangelogRelease,
+  SettingsLicenseItem,
+  SettingsMobileView,
   ThemeMode,
   TitlebarAction,
   TitlebarAlign,

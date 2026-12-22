@@ -15,6 +15,11 @@ export {
   observeWindowControlsOverlay,
 } from "./core/runtimeEnv.js";
 export {
+  resolveActiveSettingsCategory,
+  sanitizeExternalUrl,
+  SETTINGS_DIALOG_BREAKPOINT_PX,
+} from "./core/settingsDialog.js";
+export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
   DEFAULT_THEME_STORAGE_KEY,
@@ -31,6 +36,7 @@ export {
   computeTitlebarCssHeight,
   DEFAULT_TITLEBAR_HEIGHT,
   formatVersionLabel,
+  isFlowTitlebarPosition,
   isValidCssVarName,
   resetTitlebarRootCssVars,
   resolveToneChipClass,

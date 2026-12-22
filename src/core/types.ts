@@ -1,3 +1,5 @@
+import type { ChangelogCommitInput } from "./changelogGroup.ts";
+
 /**
  * アプリ全体のカラーテーマ指定モード
  */
@@ -21,8 +23,10 @@ export type TitlebarVisibility = "auto" | "always" | "tauri-only" | "wco-only";
 
 /**
  * タイトルバーの配置モード
+ *
+ * `"static"` / `"flow"` 指定時はドキュメントフロー上端へフル幅配置し、固定オーバーレイを避ける。
  */
-export type TitlebarPosition = "fixed" | "sticky" | "static";
+export type TitlebarPosition = "fixed" | "sticky" | "static" | "flow";
 
 /**
  * タイトル文字列の配置位置
@@ -185,6 +189,8 @@ export interface TitlebarOptions {
   readonly showWindowControls?: CaptionControlsVisibility;
   /** :root の --ank-titlebar-height / --ank-safe-top を自動同期するか（既定: true） */
   readonly syncRootCssVars?: boolean;
+  /** :root の --ank-safe-top へタイトルバー高さを反映するか（既定: "fixed" / "sticky" 時のみ true、"static" / "flow" 時は二重パディング防止のため false） */
+  readonly syncSafeTop?: boolean;
   /** :root の BeerCSS --top 変数を --ank-safe-top へ自動同期するか（既定: false） */
   readonly syncBeerCssTop?: boolean;
   /** 互換用に同じ高さを追加同期する CSS 変数名（例: "--app-titlebar-height"） */
@@ -213,4 +219,55 @@ export interface MountedTitlebar {
   update(next: Partial<TitlebarOptions>): void;
   /** タイトルバーをアンマウントし、リスナーおよび CSS 変数を解放する */
   destroy(): void;
+}
+
+/**
+ * 設定ダイアログの狭幅（モバイル）表示時の遷移ステップ
+ */
+export type SettingsMobileView = "categories" | "detail";
+
+/**
+ * 共通設定ダイアログのカテゴリ項目定義
+ */
+export interface SettingsCategoryItem {
+  /** カテゴリ識別子（一意） */
+  readonly id: string;
+  /** カテゴリ表示ラベル */
+  readonly label: string;
+  /** Material Symbols アイコン名 */
+  readonly icon: string;
+  /** カテゴリの補足説明文（省略可） */
+  readonly description?: string;
+}
+
+/**
+ * ソフトウェア情報パネルに表示するサードパーティ等のライセンス表記項目
+ */
+export interface SettingsLicenseItem {
+  /** ソフトウェア・ライブラリ名 */
+  readonly name: string;
+  /** SPDX ライセンス識別子または名称（例: "MPL-2.0", "MIT"） */
+  readonly license: string;
+  /** バージョン表記（省略可） */
+  readonly version?: string;
+  /** 著作権表記（省略可） */
+  readonly copyright?: string;
+  /** ライセンス全文または配布元 URL（省略可、`https:` / `http:` / `mailto:` のみ許可） */
+  readonly url?: string;
+}
+
+/**
+ * ソフトウェア情報パネルに表示するバージョン別の変更履歴データ
+ *
+ * `groupChangelogCommits()` と互換性のあるコミット配列を受け取る。
+ */
+export interface SettingsChangelogRelease<
+  T extends ChangelogCommitInput = ChangelogCommitInput,
+> {
+  /** バージョン文字列（例: "1.2.0" または "v1.2.0"） */
+  readonly version: string;
+  /** リリース日文字列（例: "2026-12-22"、省略可） */
+  readonly date?: string;
+  /** 該当リリースのコミット一覧 */
+  readonly commits: readonly T[];
 }

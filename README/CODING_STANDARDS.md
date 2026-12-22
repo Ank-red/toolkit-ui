@@ -23,3 +23,7 @@
 
 - `tsconfig.json` の厳格設定（`strict`, `erasableSyntaxOnly`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`）を維持し、`any` を禁止する。
 - 公開関数・クラス・型定義には日本語の JSDoc を付与する。
+
+## 5. ライセンス
+
+- 本リポジトリは **`MPL-2.0`** 単一ライセンスで提供する。`MPL-2.0` と不整合な強コピーレフト専用コードや `UNLICENSED` コードを持ち込まない。

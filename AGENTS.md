@@ -15,7 +15,7 @@
 
 ## 2. プロジェクト概要・固有ドキュメント
 
-**ANKRED Toolkit UI (`@ankred/toolkit-ui`)** は、Tauri デスクトップアプリ・PWA（Window Controls Overlay）・通常ブラウザの全環境で共通利用できる BeerCSS v5 + Svelte 5 / TypeScript UI 基盤ライブラリ（Public / デュアルライセンス `MPL-2.0 OR GPL-3.0-only`）。
+**ANKRED Toolkit UI (`@ankred/toolkit-ui`)** は、Tauri デスクトップアプリ・PWA（Window Controls Overlay）・通常ブラウザの全環境で共通利用できる BeerCSS v5 + Svelte 5 / TypeScript UI 基盤ライブラリ（Public / ライセンス `MPL-2.0`）。
 
 - 利用ガイド・API 概要: [`README.md`](./README.md)
 - 開発者向けガイド（検証・リリース手順）: [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md)
@@ -33,7 +33,7 @@
 - **特定アプリ／戦区情報の混入厳禁**: 本リポジトリのソース・テスト・プレイグラウンド・ドキュメントには、特定の利用側アプリ名・専用アイコン・ドメイン用語・固有ロジックを一切ハードコードしてはならない。すべて汎用設定・コールバック・スロットで外部注入する。
 - **Tauri 依存の完全隔離**: `@tauri-apps/api/*` のインポートは `src/core/tauriWindow.ts`（サブパス `@ankred/toolkit-ui/tauri`）のみに閉じ込める。ルート `.`・`./titlebar`・`./svelte`・`./theme`・`./types` から `@tauri-apps/api` を静的参照してはならず、PWA / Web 単体アプリが `@tauri-apps/api` 未導入でもエラーゼロでビルドできる状態を維持する。
 - **素の BeerCSS v5 標準構成**: Material 3 トークンおよび BeerCSS 標準要素（`<header>`, `<menu>`, `.chip`, `button.transparent`, Material Symbols `<i>`）を優先し、ハードコード配色や独自装飾 CSS を追加しない。
-- **デュアルライセンス維持**: `MPL-2.0 OR GPL-3.0-only` の整合を損なう強コピーレフト専用コードや `UNLICENSED` コードを持ち込まない。
+- **単一ライセンス維持**: `MPL-2.0` の整合を損なう強コピーレフト専用コードや `UNLICENSED` コードを持ち込まない。
 
 ## 5. コミット規約
 

@@ -6,6 +6,9 @@ Tauri v2 デスクトップアプリ、PWA（Window Controls Overlay）、通常
   - **Tauri デスクトップ**: ボーダーレスウィンドウのドラッグ移動・ダブルクリック最大化・最大化状態追従・最小化／最大化／閉じるボタン・ドロップダウンメニューバーを単一実装で提供します。
   - **PWA Window Controls Overlay（WCO）**: `navigator.windowControlsOverlay` および `env(titlebar-area-*)` を自動監視し、Windows（右配置）・macOS（左配置）の OS キャプションボタンと重ならない領域へドラッグ可能なアプリタイトルバーを描画します（自前 3 ボタンは二重表示を防ぐため自動で非表示になります）。
   - **通常ブラウザ**: 既定（`visibility: "auto"`）では自動で非表示（高さ `0px`）になり、必要に応じて `visibility: "always"` で常時アプリバーとして利用できます。
+  - **フロー配置対応**: `position: "static"` または `"flow"` を指定するとドキュメントフロー上端へフル幅配置でき、共通レイアウトシェルと組み合わせてスクロールバーのタイトルバーめり込みを防げます。
+- **共通レイアウト・最スリムスクロールバー（`@ankred/toolkit-ui/styles.css`）**: `.ank-app-shell` / `.ank-app-scroll` によるルートスクロール抑止と、全スクロール領域向けの控えめで細いスクロールバーを提供します。
+- **単一 DOM レスポンシブ共通設定ダイアログ（`SettingsDialog` / `SettingsAboutPanel`）**: PC 広幅では 2 ペイン同時表示、モバイル狭幅（`760px` 未満）ではカテゴリ一覧 ↔ 詳細画面の 1 画面遷移を同一 DOM 構造で実現する設定ダイアログと、「ソフトウェア情報」共通パネルを提供します。
 
 ---
 
@@ -112,14 +115,16 @@ Svelte 5 アプリでは `@ankred/toolkit-ui/svelte` から `BarTitle` をイン
 
 ## サブパス一覧
 
-| サブパス                      | 内容                                                                    |
-| :---------------------------- | :---------------------------------------------------------------------- |
-| `@ankred/toolkit-ui`          | `mountTitlebar`、ランタイム判定、テーマ制御、レイアウト補助、公開型定義 |
-| `@ankred/toolkit-ui/titlebar` | タイトルバー関連の TS API および型定義                                  |
-| `@ankred/toolkit-ui/svelte`   | `BarTitle` コンポーネント、`TitlebarState`                              |
-| `@ankred/toolkit-ui/tauri`    | `createTauriWindowAdapter`（`@tauri-apps/api/window` 依存を隔離）       |
-| `@ankred/toolkit-ui/theme`    | BeerCSS v5 テーマ制御（`ThemeController` ほか）                         |
-| `@ankred/toolkit-ui/types`    | 型定義のみ                                                              |
+| サブパス                        | 内容                                                                                 |
+| :------------------------------ | :----------------------------------------------------------------------------------- |
+| `@ankred/toolkit-ui`            | `mountTitlebar`、ランタイム判定、テーマ制御、レイアウト補助、設定補助、型定義        |
+| `@ankred/toolkit-ui/titlebar`   | タイトルバー関連の TS API および型定義                                               |
+| `@ankred/toolkit-ui/svelte`     | `BarTitle`、`SettingsDialog`、`SettingsAboutPanel`、`TitlebarState`                  |
+| `@ankred/toolkit-ui/tauri`      | `createTauriWindowAdapter`（`@tauri-apps/api/window` 依存を隔離）                    |
+| `@ankred/toolkit-ui/theme`      | BeerCSS v5 テーマ制御（`ThemeController` ほか）                                      |
+| `@ankred/toolkit-ui/changelog`  | 変更履歴コミットのカテゴリ分類・グルーピング補助                                     |
+| `@ankred/toolkit-ui/types`      | 型定義のみ                                                                           |
+| `@ankred/toolkit-ui/styles.css` | 共通レイアウトシェル（`.ank-app-shell` / `.ank-app-scroll`）・最スリムスクロールバー |
 
 ---
 
@@ -133,4 +138,4 @@ Svelte 5 アプリでは `@ankred/toolkit-ui/svelte` から `BarTitle` をイン
 
 ## ライセンス
 
-デュアルライセンス **`MPL-2.0 OR GPL-3.0-only`**（利用者の選択によりいずれかを適用できます。詳細は [`LICENSE`](./LICENSE)・[`LICENSE-MPL-2.0`](./LICENSE-MPL-2.0)・[`LICENSE-GPL-3.0`](./LICENSE-GPL-3.0) を参照してください）。
+**`MPL-2.0`**（Mozilla Public License Version 2.0）。詳細は [`LICENSE`](./LICENSE) を参照してください。

@@ -3,6 +3,7 @@ import {
   applyTitlebarRootCssVars,
   computeTitlebarCssHeight,
   formatVersionLabel,
+  isFlowTitlebarPosition,
   isValidCssVarName,
   resetTitlebarRootCssVars,
   resolveToneChipClass,
@@ -133,6 +134,46 @@ describe("titlebarLayout", () => {
         height: "44px",
       }),
     ).toBe("44px");
+    expect(
+      computeTitlebarCssHeight({
+        visible: true,
+        position: "flow",
+        isWcoActive: true,
+        height: "2.25rem",
+      }),
+    ).toBe("2.25rem");
+  });
+
+  test("フロー配置判定と二重パディング防止（syncSafeTop: false）", () => {
+    expect(isFlowTitlebarPosition("fixed")).toBe(false);
+    expect(isFlowTitlebarPosition("sticky")).toBe(false);
+    expect(isFlowTitlebarPosition("static")).toBe(true);
+    expect(isFlowTitlebarPosition("flow")).toBe(true);
+
+    const store = new Map<string, string>();
+    const fakeRoot = {
+      style: {
+        setProperty(name: string, value: string) {
+          store.set(name, value);
+        },
+        removeProperty(name: string) {
+          store.delete(name);
+          return "";
+        },
+      },
+    } as unknown as HTMLElement;
+
+    applyTitlebarRootCssVars({
+      cssHeight: "2.25rem",
+      syncRootCssVars: true,
+      syncSafeTop: false,
+      syncBeerCssTop: true,
+      rootElement: fakeRoot,
+    });
+
+    expect(store.get(TITLEBAR_HEIGHT_CSS_VAR)).toBe("2.25rem");
+    expect(store.get(SAFE_TOP_CSS_VAR)).toBe("env(safe-area-inset-top, 0px)");
+    expect(store.get("--top")).toBe("var(--ank-safe-top)");
   });
 
   test("バージョン表記整形とトーンクラス変換", () => {

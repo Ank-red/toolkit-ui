@@ -52,11 +52,19 @@ export declare function resolveToneChipClass(tone?: TitlebarTone): string;
  */
 export declare function isValidCssVarName(name?: string): name is string;
 /**
+ * タイトルバーの配置モードが通常ドキュメントフロー配置（`"static"` または `"flow"`）かどうかを判定する
+ */
+export declare function isFlowTitlebarPosition(
+  position: TitlebarPosition,
+): boolean;
+/**
  * ドキュメントルートへタイトルバー関連の CSS カスタムプロパティを同期する
  */
 export declare function applyTitlebarRootCssVars(params: {
   readonly cssHeight: string;
   readonly syncRootCssVars: boolean;
+  /** --ank-safe-top にタイトルバー高さを含めるかどうか（省略時は true、フロー配置での二重パディング抑止時は false） */
+  readonly syncSafeTop?: boolean;
   readonly syncBeerCssTop: boolean;
   readonly legacyHeightCssVar?: string;
   readonly rootElement?: HTMLElement | null;

@@ -1,5 +1,12 @@
 main.playground-main {
+  padding-block-end: 2rem;
   padding-block-start: calc(var(--ank-safe-top, 0px) + 1rem);
+}
+
+.playground-scroll-demo {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
 }
 
 .wco-sim-stage.sim-wco-right .ank-titlebar.is-wco {

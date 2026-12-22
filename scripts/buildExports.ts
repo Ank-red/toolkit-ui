@@ -50,24 +50,125 @@ export interface BarTitleProps extends TitlebarOptions {
   readonly trailing?: Snippet;
 }`;
 
-/** `BarTitle.svelte` 用の標準 Svelte 5 Component 型定義 */
-const BAR_TITLE_DTS = `import type { Component, Snippet } from "svelte";
-import type { TitlebarOptions } from "../core/types.js";
+/** `SettingsDialogProps` の単一ソース型定義本体 */
+const SETTINGS_DIALOG_PROPS_DTS = `/** SettingsDialog コンポーネントが受け取る Props */
+export interface SettingsDialogProps {
+  /** ダイアログの開閉状態（双方向バインド対応、既定: \`false\`） */
+  open?: boolean;
+  /** 左ナビ（狭幅時は一覧画面）に表示するカテゴリ定義一覧 */
+  readonly categories: readonly SettingsCategoryItem[];
+  /** 現在選択中のカテゴリ ID（双方向バインド対応、未設定時は先頭カテゴリを自動選択） */
+  activeCategoryId?: string;
+  /** ダイアログ見出しタイトル（既定: \`"設定"\`） */
+  readonly title?: string;
+  /** ダイアログが閉じられた際の通知コールバック */
+  readonly onClose?: () => void;
+  /** 選択中カテゴリの内容を描画するスニペット */
+  readonly panel: Snippet<[SettingsCategoryItem]>;
+  /** ヘッダー右端（閉じるボタン左）に追加する任意アクションスニペット */
+  readonly headerActions?: Snippet;
+}`;
 
-${BAR_TITLE_PROPS_DTS}
+/** `SettingsAboutPanelProps` の単一ソース型定義本体 */
+const SETTINGS_ABOUT_PANEL_PROPS_DTS = `/** SettingsAboutPanel コンポーネントが受け取る Props */
+export interface SettingsAboutPanelProps {
+  /** アプリケーション表示名 */
+  readonly appName: string;
+  /** バージョン文字列（例: \`"1.2.0"\` または \`"v1.2.0"\`） */
+  readonly version: string;
+  /** アプリケーション概要説明 */
+  readonly description?: string;
+  /** ライセンス表記ラベル（例: \`"MPL-2.0"\`） */
+  readonly license?: string;
+  /** ライセンスリンク URL */
+  readonly licenseUrl?: string;
+  /** 著者・開発元名称 */
+  readonly author?: string;
+  /** 著者・開発元リンク URL */
+  readonly authorUrl?: string;
+  /** リポジトリ URL */
+  readonly repositoryUrl?: string;
+  /** リポジトリリンクの表示ラベル（既定: \`"リポジトリ"\`） */
+  readonly repositoryLabel?: string;
+  /** Material Symbols アイコン名（\`iconSrc\` 未指定時に表示） */
+  readonly icon?: string;
+  /** アプリアイコン画像 URL */
+  readonly iconSrc?: string;
+  /** アプリアイコン画像の代替テキスト（装飾用途では既定 \`""\`） */
+  readonly iconAlt?: string;
+  /** サードパーティ等のライセンス表記一覧 */
+  readonly licenses?: readonly SettingsLicenseItem[];
+  /** バージョン別の変更履歴一覧 */
+  readonly changelog?: readonly SettingsChangelogRelease[];
+  /** 変更履歴に \`dev\` カテゴリを含めるか（既定: \`false\`） */
+  readonly includeDevCommits?: boolean;
+  /** アップデート状態・更新ボタン領域を描画する任意スニペット */
+  readonly updateSection?: Snippet;
+}`;
 
-declare const BarTitle: Component<BarTitleProps>;
-export default BarTitle;
+/** 公開 Svelte コンポーネントの型定義生成仕様テーブル */
+interface SvelteComponentDtsSpec {
+  readonly name: string;
+  readonly propsName: string;
+  readonly propsDts: string;
+  readonly typeImports: string;
+}
+
+const SVELTE_COMPONENT_SPECS: readonly SvelteComponentDtsSpec[] = [
+  {
+    name: "BarTitle",
+    propsName: "BarTitleProps",
+    propsDts: BAR_TITLE_PROPS_DTS,
+    typeImports: "TitlebarOptions",
+  },
+  {
+    name: "SettingsDialog",
+    propsName: "SettingsDialogProps",
+    propsDts: SETTINGS_DIALOG_PROPS_DTS,
+    typeImports: "SettingsCategoryItem",
+  },
+  {
+    name: "SettingsAboutPanel",
+    propsName: "SettingsAboutPanelProps",
+    propsDts: SETTINGS_ABOUT_PANEL_PROPS_DTS,
+    typeImports: "SettingsChangelogRelease, SettingsLicenseItem",
+  },
+];
+
+function createComponentDts(spec: SvelteComponentDtsSpec): string {
+  return `import type { Component, Snippet } from "svelte";
+import type { ${spec.typeImports} } from "../core/types.js";
+
+${spec.propsDts}
+
+declare const ${spec.name}: Component<${spec.propsName}>;
+export default ${spec.name};
 `;
+}
 
 /** `@ankred/toolkit-ui/svelte` 公開サブパス用の純粋 `.d.ts`（`.svelte` 解決非依存） */
 const SVELTE_ENTRY_DTS = `import type { Component, Snippet } from "svelte";
-import type { TitlebarOptions } from "./core/types.js";
+import type {
+  SettingsCategoryItem,
+  SettingsChangelogRelease,
+  SettingsLicenseItem,
+  TitlebarOptions,
+} from "./core/types.js";
 
 ${BAR_TITLE_PROPS_DTS}
 
+${SETTINGS_DIALOG_PROPS_DTS}
+
+${SETTINGS_ABOUT_PANEL_PROPS_DTS}
+
 /** Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー */
 export declare const BarTitle: Component<BarTitleProps>;
+
+/** 単一 DOM 構造で PC 2 ペイン／モバイル 1 画面遷移を切り替える共通設定ダイアログ */
+export declare const SettingsDialog: Component<SettingsDialogProps>;
+
+/** アプリ名・バージョン・ライセンス・変更履歴を表示する共通ソフトウェア情報パネル */
+export declare const SettingsAboutPanel: Component<SettingsAboutPanelProps>;
 
 export {
   TitlebarState,
@@ -78,6 +179,10 @@ export type {
   CaptionControlsVisibility,
   ResolvedColorMode,
   RuntimePlatform,
+  SettingsCategoryItem,
+  SettingsChangelogRelease,
+  SettingsLicenseItem,
+  SettingsMobileView,
   ThemeMode,
   TitlebarAction,
   TitlebarAlign,
@@ -182,7 +287,11 @@ function collectLibraryFiles(
     if (PLAYGROUND_EXCLUDED_FILES.has(relPosix)) {
       continue;
     }
-    if (relPosix.endsWith(".ts") || relPosix.endsWith(".svelte")) {
+    if (
+      relPosix.endsWith(".ts") ||
+      relPosix.endsWith(".svelte") ||
+      relPosix.endsWith(".css")
+    ) {
       results.push(relPosix);
     }
   }
@@ -235,13 +344,15 @@ function emitDeclarationFiles(
     VIRTUAL_AMBIENT_DTS,
     "utf8",
   );
-  const barTitleVirtualPath = path.resolve(
-    dtsSrcDir,
-    "components",
-    "BarTitle.d.svelte.ts",
-  );
-  mkdirSync(path.dirname(barTitleVirtualPath), { recursive: true });
-  writeFileSync(barTitleVirtualPath, BAR_TITLE_DTS, "utf8");
+  const virtualComponentDir = path.resolve(dtsSrcDir, "components");
+  mkdirSync(virtualComponentDir, { recursive: true });
+  for (const spec of SVELTE_COMPONENT_SPECS) {
+    writeFileSync(
+      path.resolve(virtualComponentDir, `${spec.name}.d.svelte.ts`),
+      createComponentDts(spec),
+      "utf8",
+    );
+  }
 
   const tsconfigPath = path.join(stageDir, "tsconfig.dts.json");
   const tsconfig = {
@@ -281,10 +392,14 @@ function emitDeclarationFiles(
     );
   }
 
+  const virtualComponentDtsNames = new Set(
+    SVELTE_COMPONENT_SPECS.map((spec) => `${spec.name}.d.svelte.d.ts`),
+  );
+
   for (const rel of collectAllFilesRecursive(dtsOutDir)) {
     if (
       rel.startsWith("__virtual_") ||
-      rel.endsWith("BarTitle.d.svelte.d.ts")
+      virtualComponentDtsNames.has(path.posix.basename(rel))
     ) {
       continue;
     }
@@ -326,6 +441,13 @@ export async function buildToolkitUiExports(
       const absInput = path.resolve(srcDir, relPosix);
       const source = readFileSync(absInput, "utf8");
 
+      if (relPosix.endsWith(".css")) {
+        const outPath = path.resolve(outDir, relPosix);
+        mkdirSync(path.dirname(outPath), { recursive: true });
+        writeFileSync(outPath, source.replace(/\r\n/g, "\n"), "utf8");
+        continue;
+      }
+
       if (relPosix.endsWith(".svelte")) {
         const outPath = path.resolve(outDir, relPosix);
         mkdirSync(path.dirname(outPath), { recursive: true });
@@ -356,19 +478,21 @@ export async function buildToolkitUiExports(
     emitDeclarationFiles(root, srcDir, tsFiles, stageDir, outDir);
 
     // Svelte コンポーネント型定義と ./svelte 純粋型エントリを出力
-    const barTitleDtsPath = path.resolve(
-      outDir,
-      "components",
-      "BarTitle.svelte.d.ts",
-    );
-    const barTitleArbitraryDtsPath = path.resolve(
-      outDir,
-      "components",
-      "BarTitle.d.svelte.ts",
-    );
-    mkdirSync(path.dirname(barTitleDtsPath), { recursive: true });
-    writeFileSync(barTitleDtsPath, BAR_TITLE_DTS, "utf8");
-    writeFileSync(barTitleArbitraryDtsPath, BAR_TITLE_DTS, "utf8");
+    const outComponentsDir = path.resolve(outDir, "components");
+    mkdirSync(outComponentsDir, { recursive: true });
+    for (const spec of SVELTE_COMPONENT_SPECS) {
+      const componentDts = createComponentDts(spec);
+      writeFileSync(
+        path.resolve(outComponentsDir, `${spec.name}.svelte.d.ts`),
+        componentDts,
+        "utf8",
+      );
+      writeFileSync(
+        path.resolve(outComponentsDir, `${spec.name}.d.svelte.ts`),
+        componentDts,
+        "utf8",
+      );
+    }
     writeFileSync(
       path.resolve(outDir, "svelte.d.ts"),
       SVELTE_ENTRY_DTS,

@@ -110,6 +110,8 @@ describe("MPL-2.0 単一ライセンスおよびスタイル基盤検証", () =>
     expect(licenseText.startsWith("Mozilla Public License Version 2.0")).toBe(
       true,
     );
+    expect(licenseText).toContain("held to be\nunenforceable");
+    expect(licenseText).not.toContain("held to be\nenforceable");
   });
 
   test("src/styles.css がシェルユーティリティと最スリムスクロールバーを定義していること", () => {

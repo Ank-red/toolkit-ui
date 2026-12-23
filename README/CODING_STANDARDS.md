@@ -2,7 +2,7 @@
 
 共通規約（`../ankred-handler-one/standards/common.md`、`../ankred-handler-one/standards/stack-svelte-ts.md`、`../ankred-handler-one/standards/stack-bun-lib.md`、ローカル並列配置時のみ参照）に加え、本リポジトリでは以下を厳守します。
 
-## 1. 戦区・アプリ非依存の徹底
+## 1. 利用側アプリ非依存の徹底
 
 - 特定の利用側アプリ名・固有アイコン・固有用語・固有ドメインロジックをソースコード・テスト・プレイグラウンド・ドキュメントに含めない。
 - 表示文言・メニュー構成・アクション・状態バッジ・ストレージキーはすべてオプション／Props 経由で注入可能にする。

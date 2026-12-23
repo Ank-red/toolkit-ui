@@ -1,6 +1,6 @@
 # 更新履歴
 
-## [1.2.0] - 2026-12-23
+## [1.2.1-pre.1] - 2026-12-23
 
 ### ✨ 追加
 
@@ -9,6 +9,11 @@
 ### 🛠️ 変更・改善
 
 - ライセンスを単一の MPL-2.0 構成へ整理 ([`881aeba`](https://github.com/Ank-red/toolkit-ui/commit/881aeba))
+
+### 🐛 修正
+
+- 画面内の縦スクロールが効かなくなる不具合を修正 ([`e14358a`](https://github.com/Ank-red/toolkit-ui/commit/e14358a))
+- ライセンス原文の誤記を公式正本へ修正 ([`e49c688`](https://github.com/Ank-red/toolkit-ui/commit/e49c688))
 
 ## [1.1.0] - 2026-12-20
 

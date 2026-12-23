@@ -25,7 +25,9 @@
     "url": "https://github.com/Ank-red/toolkit-ui/issues"
   },
   "license": "MPL-2.0",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist",
     "LICENSE",

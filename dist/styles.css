@@ -21,12 +21,20 @@ body:has(.ank-app-shell) {
   overflow: hidden;
 }
 
-/* タイトルバー下端から下を占有する独立スクロール領域 */
+/* タイトルバー下端から下を占有する独立スクロール領域（BeerCSS `:has(> main)` の grid 化を打ち消す） */
 .ank-app-scroll {
+  display: block;
   flex: 1 1 auto;
   min-block-size: 0;
   overflow-x: clip;
   overflow-y: auto;
+}
+
+/* BeerCSS の `main { grid-area: main; overflow: clip; }` による高さ拘束・クリップを解除 */
+.ank-app-scroll > main {
+  grid-area: auto;
+  min-block-size: auto;
+  overflow: visible;
 }
 
 /* 最スリムスクロールバー（標準プロパティ / Firefox 対応） */

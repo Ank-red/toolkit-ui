@@ -1,6 +1,18 @@
 # 更新履歴
 
+## [1.2.1-pre.2] - 2026-12-24
+
+### 🐛 修正
+
+- タイトルバー通常配置時でもデスクトップ操作領域と重ならないよう修正 ([`4f8feb1`](https://github.com/Ank-red/toolkit-ui/commit/4f8feb1))
+
 ## [1.2.1-pre.1] - 2026-12-23
+
+### 🐛 修正
+
+- 画面内の縦スクロールが効かなくなる不具合を修正 ([`e14358a`](https://github.com/Ank-red/toolkit-ui/commit/e14358a))
+
+## [1.2.0] - 2026-12-23
 
 ### ✨ 追加
 
@@ -12,7 +24,6 @@
 
 ### 🐛 修正
 
-- 画面内の縦スクロールが効かなくなる不具合を修正 ([`e14358a`](https://github.com/Ank-red/toolkit-ui/commit/e14358a))
 - ライセンス原文の誤記を公式正本へ修正 ([`e49c688`](https://github.com/Ank-red/toolkit-ui/commit/e49c688))
 
 ## [1.1.0] - 2026-12-20

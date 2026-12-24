@@ -1,12 +1,8 @@
-import type { Component, Snippet } from "svelte";
-import type { TitlebarOptions } from "../core/types.js";
+import type { Component } from "svelte";
+import type { BarTitleProps } from "../core/svelteComponentProps.js";
 
-/** BarTitle コンポーネントが受け取る Props */
-export interface BarTitleProps extends TitlebarOptions {
-  readonly leading?: Snippet;
-  readonly center?: Snippet;
-  readonly trailing?: Snippet;
-}
+export type { BarTitleProps };
 
+/** Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー */
 declare const BarTitle: Component<BarTitleProps>;
 export default BarTitle;

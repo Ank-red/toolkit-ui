@@ -1,20 +1,8 @@
 <script lang="ts">
-  import { untrack, type Snippet } from "svelte";
+  import { untrack } from "svelte";
   import { resolveActiveSettingsCategory } from "../core/settingsDialog.ts";
-  import type {
-    SettingsCategoryItem,
-    SettingsMobileView,
-  } from "../core/types.ts";
-
-  interface Props {
-    open?: boolean;
-    categories: readonly SettingsCategoryItem[];
-    activeCategoryId?: string;
-    title?: string;
-    onClose?: () => void;
-    panel: Snippet<[SettingsCategoryItem]>;
-    headerActions?: Snippet;
-  }
+  import type { SettingsDialogProps } from "../core/svelteComponentProps.ts";
+  import type { SettingsMobileView } from "../core/types.ts";
 
   let {
     open = $bindable(false),
@@ -24,7 +12,7 @@
     onClose = undefined,
     panel,
     headerActions = undefined,
-  }: Props = $props();
+  }: SettingsDialogProps = $props();
 
   const headingId = $props.id();
   const panelTitleId = `${headingId}-panel-title`;

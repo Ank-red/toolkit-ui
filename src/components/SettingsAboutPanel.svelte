@@ -1,34 +1,11 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
   import { groupChangelogCommits } from "../core/changelogGroup.ts";
   import { sanitizeExternalUrl } from "../core/settingsDialog.ts";
+  import type { SettingsAboutPanelProps } from "../core/svelteComponentProps.ts";
   import {
     formatVersionLabel,
     resolveToneChipClass,
   } from "../core/titlebarLayout.ts";
-  import type {
-    SettingsChangelogRelease,
-    SettingsLicenseItem,
-  } from "../core/types.ts";
-
-  interface Props {
-    appName: string;
-    version: string;
-    description?: string;
-    license?: string;
-    licenseUrl?: string;
-    author?: string;
-    authorUrl?: string;
-    repositoryUrl?: string;
-    repositoryLabel?: string;
-    icon?: string;
-    iconSrc?: string;
-    iconAlt?: string;
-    licenses?: readonly SettingsLicenseItem[];
-    changelog?: readonly SettingsChangelogRelease[];
-    includeDevCommits?: boolean;
-    updateSection?: Snippet;
-  }
 
   let {
     appName,
@@ -47,7 +24,7 @@
     changelog = [],
     includeDevCommits = false,
     updateSection = undefined,
-  }: Props = $props();
+  }: SettingsAboutPanelProps = $props();
 
   const versionLabel = $derived(formatVersionLabel(version));
   const safeLicenseUrl = $derived(sanitizeExternalUrl(licenseUrl));

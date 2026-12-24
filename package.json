@@ -68,6 +68,14 @@
       "types": "./dist/core/types.d.ts",
       "default": "./dist/core/types.js"
     },
+    "./updater": {
+      "types": "./dist/core/updater.d.ts",
+      "default": "./dist/core/updater.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
@@ -98,7 +106,7 @@
     }
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "^1.3.0",
+    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#develop",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/api": "^2.13.0",
     "@tsconfig/svelte": "^5.0.9",

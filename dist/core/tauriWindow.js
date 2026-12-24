@@ -1,63 +1,49 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauriRuntime } from "./runtimeEnv.js";
 export function createTauriWindowAdapter() {
+  const supported = isTauriRuntime();
+  const isDev = Boolean(import.meta.env?.DEV);
+  async function runWindowOp(label, op, fallback) {
+    if (!supported) {
+      return fallback;
+    }
+    try {
+      return await op();
+    } catch (err) {
+      if (isDev) {
+        console.warn(`[toolkit-ui/tauri] ${label} に失敗しました:`, err);
+      }
+      return fallback;
+    }
+  }
   return {
-    isSupported() {
-      return isTauriRuntime();
-    },
-    async isMaximized() {
-      if (!isTauriRuntime()) {
-        return false;
-      }
-      try {
-        return await getCurrentWindow().isMaximized();
-      } catch {
-        return false;
-      }
-    },
-    async minimize() {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().minimize();
-      } catch {}
-    },
-    async toggleMaximize() {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().toggleMaximize();
-      } catch {}
-    },
-    async close() {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().close();
-      } catch {}
-    },
-    async startDragging() {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().startDragging();
-      } catch {}
-    },
-    async onResized(handler) {
-      if (!isTauriRuntime()) {
-        return () => {};
-      }
-      try {
-        return await getCurrentWindow().onResized(() => {
-          handler();
-        });
-      } catch {
-        return () => {};
-      }
-    },
+    isSupported: () => supported,
+    isMaximized: () =>
+      runWindowOp("isMaximized", () => getCurrentWindow().isMaximized(), false),
+    minimize: () =>
+      runWindowOp("minimize", () => getCurrentWindow().minimize(), undefined),
+    toggleMaximize: () =>
+      runWindowOp(
+        "toggleMaximize",
+        () => getCurrentWindow().toggleMaximize(),
+        undefined,
+      ),
+    close: () =>
+      runWindowOp("close", () => getCurrentWindow().close(), undefined),
+    startDragging: () =>
+      runWindowOp(
+        "startDragging",
+        () => getCurrentWindow().startDragging(),
+        undefined,
+      ),
+    onResized: (handler) =>
+      runWindowOp(
+        "onResized",
+        () =>
+          getCurrentWindow().onResized(() => {
+            handler();
+          }),
+        () => {},
+      ),
   };
 }

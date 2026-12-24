@@ -7,6 +7,7 @@ export {
   parseChangelogEntry,
   stripChangelogPrefix,
 } from "./core/changelogGroup.js";
+export { isEditableTarget } from "./core/domInput.js";
 export {
   detectRuntimePlatform,
   isStandaloneDisplayMode,
@@ -14,6 +15,12 @@ export {
   isWindowControlsOverlayActive,
   observeWindowControlsOverlay,
 } from "./core/runtimeEnv.js";
+export {
+  readStorageBoolean,
+  readStorageString,
+  writeStorageBoolean,
+  writeStorageString,
+} from "./core/storage.js";
 export {
   resolveActiveSettingsCategory,
   sanitizeExternalUrl,

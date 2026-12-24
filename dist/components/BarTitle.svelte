@@ -207,7 +207,7 @@
         "is-sticky": position === "sticky",
         "is-static": position === "static",
         "is-flow": position === "flow",
-        "is-wco": effectiveWcoActive && position === "fixed",
+        "is-wco": effectiveWcoActive,
       },
     ]}
     style={`--ank-tb-h: ${height};`}
@@ -534,14 +534,27 @@
     position: relative;
   }
 
-  /* PWA Window Controls Overlay 有効時は OS が開放した矩形領域へ自動配置し、CSS ドラッグを有効化 */
+  /* PWA Window Controls Overlay 有効時はドラッグ移動を有効化し、配置方式に応じて OS ボタン領域を退避 */
   .ank-titlebar.is-wco {
+    -webkit-app-region: drag;
+  }
+
+  .ank-titlebar.is-fixed.is-wco {
     block-size: env(titlebar-area-height, var(--ank-tb-h, 2.25rem));
     inline-size: env(titlebar-area-width, 100%);
     inset-block-start: env(titlebar-area-y, 0px);
     inset-inline-end: auto;
     inset-inline-start: env(titlebar-area-x, 0px);
-    -webkit-app-region: drag;
+  }
+
+  .ank-titlebar:is(.is-flow, .is-static, .is-sticky).is-wco {
+    block-size: max(var(--ank-tb-h, 2.25rem), env(titlebar-area-height, 0px));
+    inline-size: 100%;
+    padding-inline-end: max(
+      0px,
+      calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%))
+    );
+    padding-inline-start: env(titlebar-area-x, 0px);
   }
 
   .ank-titlebar.is-wco :global(button),

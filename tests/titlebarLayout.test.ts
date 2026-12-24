@@ -133,7 +133,7 @@ describe("titlebarLayout", () => {
         isWcoActive: true,
         height: "44px",
       }),
-    ).toBe("44px");
+    ).toBe("max(44px, env(titlebar-area-height, 44px))");
     expect(
       computeTitlebarCssHeight({
         visible: true,
@@ -141,7 +141,7 @@ describe("titlebarLayout", () => {
         isWcoActive: true,
         height: "2.25rem",
       }),
-    ).toBe("2.25rem");
+    ).toBe("max(2.25rem, env(titlebar-area-height, 2.25rem))");
   });
 
   test("フロー配置判定と二重パディング防止（syncSafeTop: false）", () => {

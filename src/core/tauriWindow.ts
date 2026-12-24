@@ -10,77 +10,57 @@ import type { TitlebarWindowAdapter } from "./types.ts";
  * 非 Tauri 環境（通常ブラウザ・PWA 等）では全メソッドが安全な no-op として動作する
  */
 export function createTauriWindowAdapter(): TitlebarWindowAdapter {
+  const supported = isTauriRuntime();
+  const isDev = Boolean(
+    (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV,
+  );
+
+  async function runWindowOp<T>(
+    label: string,
+    op: () => Promise<T>,
+    fallback: T,
+  ): Promise<T> {
+    if (!supported) {
+      return fallback;
+    }
+    try {
+      return await op();
+    } catch (err) {
+      if (isDev) {
+        console.warn(`[toolkit-ui/tauri] ${label} に失敗しました:`, err);
+      }
+      return fallback;
+    }
+  }
+
   return {
-    isSupported(): boolean {
-      return isTauriRuntime();
-    },
-
-    async isMaximized(): Promise<boolean> {
-      if (!isTauriRuntime()) {
-        return false;
-      }
-      try {
-        return await getCurrentWindow().isMaximized();
-      } catch {
-        return false;
-      }
-    },
-
-    async minimize(): Promise<void> {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().minimize();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
-    },
-
-    async toggleMaximize(): Promise<void> {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().toggleMaximize();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
-    },
-
-    async close(): Promise<void> {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().close();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
-    },
-
-    async startDragging(): Promise<void> {
-      if (!isTauriRuntime()) {
-        return;
-      }
-      try {
-        await getCurrentWindow().startDragging();
-      } catch {
-        // ウィンドウ破棄直後などのエラーは無視
-      }
-    },
-
-    async onResized(handler: () => void): Promise<() => void> {
-      if (!isTauriRuntime()) {
-        return () => {};
-      }
-      try {
-        return await getCurrentWindow().onResized(() => {
-          handler();
-        });
-      } catch {
-        return () => {};
-      }
-    },
+    isSupported: () => supported,
+    isMaximized: () =>
+      runWindowOp("isMaximized", () => getCurrentWindow().isMaximized(), false),
+    minimize: () =>
+      runWindowOp("minimize", () => getCurrentWindow().minimize(), undefined),
+    toggleMaximize: () =>
+      runWindowOp(
+        "toggleMaximize",
+        () => getCurrentWindow().toggleMaximize(),
+        undefined,
+      ),
+    close: () =>
+      runWindowOp("close", () => getCurrentWindow().close(), undefined),
+    startDragging: () =>
+      runWindowOp(
+        "startDragging",
+        () => getCurrentWindow().startDragging(),
+        undefined,
+      ),
+    onResized: (handler: () => void) =>
+      runWindowOp(
+        "onResized",
+        () =>
+          getCurrentWindow().onResized(() => {
+            handler();
+          }),
+        () => {},
+      ),
   };
 }

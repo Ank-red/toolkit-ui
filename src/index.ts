@@ -13,6 +13,7 @@ export {
   type GroupChangelogOptions,
   type ParsedChangelogEntry,
 } from "./core/changelogGroup.ts";
+export { isEditableTarget } from "./core/domInput.ts";
 export {
   detectRuntimePlatform,
   isStandaloneDisplayMode,
@@ -20,6 +21,12 @@ export {
   isWindowControlsOverlayActive,
   observeWindowControlsOverlay,
 } from "./core/runtimeEnv.ts";
+export {
+  readStorageBoolean,
+  readStorageString,
+  writeStorageBoolean,
+  writeStorageString,
+} from "./core/storage.ts";
 export {
   resolveActiveSettingsCategory,
   sanitizeExternalUrl,

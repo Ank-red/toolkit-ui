@@ -31,8 +31,10 @@ export function computeTitlebarCssHeight(params) {
     return "0px";
   }
   const baseHeight = params.height?.trim() || DEFAULT_TITLEBAR_HEIGHT;
-  if (params.isWcoActive && params.position === "fixed") {
-    return `env(titlebar-area-height, ${baseHeight})`;
+  if (params.isWcoActive) {
+    return params.position === "fixed"
+      ? `env(titlebar-area-height, ${baseHeight})`
+      : `max(${baseHeight}, env(titlebar-area-height, ${baseHeight}))`;
   }
   return baseHeight;
 }

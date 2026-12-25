@@ -1,7 +1,22 @@
 /**
  * 更新履歴テキストを接頭辞別（追加・変更・修正・削除）にグルーピングする純粋ヘルパー
  */
-import type { TitlebarTone } from "./types.ts";
+import type { SettingsChangelogRelease, TitlebarTone } from "./types.ts";
+
+/** `__APP_CHANGELOG__`（`releases` 形式）の最小互換入力型 */
+export interface RawChangelogRelease {
+  /** リリースバージョン表記（例: `"v2.0.6"` または `"開発中 (未リリース)"`） */
+  readonly version?: string;
+  /** リリース日（YYYY-MM-DD） */
+  readonly date?: string;
+  /** リリースに含まれるコミット一覧 */
+  readonly commits?: ReadonlyArray<
+    string | { readonly message?: string; readonly subject?: string }
+  >;
+}
+
+const INTERNAL_COMMIT_PATTERN =
+  /^(?:dev|chore|ci|test|build)(?:\([^)]*\))?!?\s*[:：]/i;
 
 /**
  * 変更履歴コミットの標準カテゴリ種別
@@ -234,4 +249,42 @@ export function groupChangelogCommits<T extends ChangelogCommitInput>(
   }
 
   return groups;
+}
+
+/**
+ * `@ankred/toolkit-dev/vite` が注入した変更履歴リリース配列から内部コミットを除外し、
+ * `SettingsAboutPanel` 互換のリリース一覧へ整形する
+ */
+export function buildAboutChangelogReleases(
+  rawReleases: readonly RawChangelogRelease[],
+): SettingsChangelogRelease[] {
+  const result: SettingsChangelogRelease[] = [];
+  for (const rel of rawReleases) {
+    const rawVersion = (rel.version ?? "").trim();
+    if (!rawVersion) continue;
+    const version = /^\d+\.\d+\.\d+/.test(rawVersion)
+      ? `v${rawVersion}`
+      : rawVersion;
+    const commits: { message: string }[] = [];
+    for (const item of rel.commits ?? []) {
+      const message = (
+        typeof item === "string" ? item : (item.message ?? item.subject ?? "")
+      ).trim();
+      if (
+        !message ||
+        INTERNAL_COMMIT_PATTERN.test(message) ||
+        /^temp$/i.test(message)
+      ) {
+        continue;
+      }
+      commits.push({ message });
+    }
+    if (commits.length === 0) continue;
+    result.push({
+      version,
+      ...(rel.date ? { date: rel.date } : {}),
+      commits,
+    });
+  }
+  return result;
 }

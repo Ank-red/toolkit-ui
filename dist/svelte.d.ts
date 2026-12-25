@@ -17,6 +17,10 @@ export declare const SettingsDialog: Component<SettingsDialogProps>;
 export declare const SettingsAboutPanel: Component<SettingsAboutPanelProps>;
 
 export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.js";
+export {
   TitlebarState,
   type TitlebarMountOptions,
   type TitlebarStateOptions,

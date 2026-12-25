@@ -1,42 +1,39 @@
 # AGENTS.md — ANKRED Toolkit UI (`@ankred/toolkit-ui`)
 
-## 1. 共通規約の参照（作業開始前に必読）
+## 1. 共通規約の参照
 
-本リポジトリでは、ワークスペース先頭の共通フォルダ `ankred-handler-one`（ローカル並列配置時のみ参照）の以下ルールを適用する。
-※個別ルールと競合する場合は、本ファイルおよび本リポジトリ内の仕様書を優先する。
+作業開始前に以下の共通規約を確認すること（ローカル並列配置時のみ参照。単体配置時は本ファイルに従う）。
 
-- 行動・運用ルール: `../ankred-handler-one/COMMON_AGENTS.md`（ローカル並列配置時のみ参照）
-- 共通コーディング規約: `../ankred-handler-one/standards/common.md`（ローカル並列配置時のみ参照）
-- 適用スタック規約:
-  - `../ankred-handler-one/standards/stack-svelte-ts.md`（ローカル並列配置時のみ参照）
-  - `../ankred-handler-one/standards/stack-bun-lib.md`（ローカル並列配置時のみ参照）
+- `../ankred-handler-one/README/agents.md`（ローカル並列配置時のみ参照）
+- `../ankred-handler-one/README/common.md`（ローカル並列配置時のみ参照）
+- `../ankred-handler-one/README/web-svelte.md`（ローカル並列配置時のみ参照）
 
-※単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md)・[`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md) に従って作業すること。
+## 2. プロジェクト概要・構成
 
-## 2. プロジェクト概要・開発運用
+**ANKRED Toolkit UI (`@ankred/toolkit-ui`)** は、Tauri v2 デスクトップアプリ・PWA（Window Controls Overlay）・通常ブラウザで共通利用できる BeerCSS v5 + Svelte 5 / TypeScript UI 基盤ライブラリ（Public / `MPL-2.0`）。利用者向けガイド・API 概要は [`README.md`](./README.md) を参照。
 
-**ANKRED Toolkit UI (`@ankred/toolkit-ui`)** は、Tauri デスクトップアプリ・PWA（Window Controls Overlay）・通常ブラウザの全環境で共通利用できる BeerCSS v5 + Svelte 5 / TypeScript UI 基盤ライブラリ（Public / ライセンス `MPL-2.0`）。
-
-- 利用ガイド・API 概要: [`README.md`](./README.md)
-- 開発者向けガイド（検証・リリース手順）: [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md)
-- 固有コーディング規約: [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md)
-- 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)
-- **ブランチ運用（`prime` 直コミット／直 push 禁止）**: 日常の開発・修正は `develop` ブランチへ集約し、全検証ゲート通過後に `origin/develop` へ push する。実機デバッグおよび追加修正が完了した段階で `develop` → `prime` の Pull Request を発行する。
-- **リリース運用**: バージョンバンプ・`ank-release` 実行・タグ作成は開発者が実施し、エージェントは自動実行しない。
-- **コミット接頭辞**: `Add:` / `Change:` / `Fix:` / `Remove:` / `Dev:` の 5 種のみを使用する（前 4 種の 1 行目には関数名・ファイル名・技術専門用語を書かず、使う人から見た変化を平易な日本語で記述する。裏方変更は `Dev:` とする）。
+- `src/index.ts` / `src/titlebar.ts` / `src/svelte.ts` / `src/vite.ts`: 各公開サブパス窓口
+- `src/mountTitlebar.ts`: Svelte `mount` / `unmount` を包んだ TS マウント API
+- `src/core/`: Svelte 非依存の純粋 TS ロジック（`tauriWindow.ts`, `themeControl.ts`, `changelogGroup.ts`, `updater.ts`, `types.ts`, `svelteComponentProps.ts` 等）
+- `src/states/`: Svelte 5 Runes 状態クラス（`*.svelte.ts`）
+- `src/components/`: 汎用 UI コンポーネント（`BarTitle.svelte`, `SettingsDialog.svelte`, `SettingsAboutPanel.svelte`）
+- `src/styles.css`: 共通レイアウトシェル（`.ank-app-shell` / `.ank-app-scroll`）・最スリムスクロールバー
+- `src/main.ts` / `src/App.svelte` / `src/app.css` / `src/app.d.ts`: 単体 UI 検証プレイグラウンド（`exports` 対象外）
+- `scripts/buildExports.ts` → `dist/`: 公開用 ESM・Runes `.svelte.js`・TS 除去済み `.svelte`・`.d.ts`（Git 追跡対象）
+- `tests/`: Bun 単体テストおよび `dist/` 同期検証
 
 ## 3. リポジトリ固有の境界制約
 
-- **特定アプリ・ドメイン情報の混入厳禁**: 本リポジトリのソース・テスト・プレイグラウンド・ドキュメントには、特定の利用側アプリ名・専用アイコン・ドメイン用語・固有ロジックを一切ハードコードしてはならない。すべて汎用設定・コールバック・スロットで外部注入する。
-- **Tauri 依存の完全隔離**: `@tauri-apps/api/*` のインポートは `src/core/tauriWindow.ts`（サブパス `@ankred/toolkit-ui/tauri`）のみに閉じ込める。ルート `.`・`./titlebar`・`./svelte`・`./theme`・`./types` から `@tauri-apps/api` を静的参照してはならず、PWA / Web 単体アプリが `@tauri-apps/api` 未導入でもエラーゼロでビルドできる状態を維持する。
-- **素の BeerCSS v5 標準構成**: Material 3 トークンおよび BeerCSS 標準要素（`<header>`, `<menu>`, `.chip`, `button.transparent`, Material Symbols `<i>`）を優先し、ハードコード配色や独自装飾 CSS を追加しない。
-- **単一ライセンス維持**: `MPL-2.0` の整合を損なう強コピーレフト専用コードや `UNLICENSED` コードを持ち込まない。
+- **特定アプリ・ドメイン情報の混入厳禁**: 特定の利用側アプリ名・専用アイコン・固有用語・固有ドメインロジックをソース・テスト・プレイグラウンド・ドキュメントに埋め込まず、表示文言・メニュー・アクション・状態バッジ・ストレージキーはすべてオプション／Props 経由で注入する。
+- **Tauri 依存の完全隔離**: `@tauri-apps/api/*` のインポートは `src/core/tauriWindow.ts`（`@ankred/toolkit-ui/tauri`）のみに閉じ込める。ルート `.`・`./titlebar`・`./svelte`・`./theme`・`./types` から静的参照せず、`@tauri-apps/api` 未導入の Web / PWA アプリでもビルドが通る状態を保つ。
+- **素の BeerCSS v5 標準構成**: Material 3 トークン・BeerCSS 標準要素（`<header>`, `<menu>`, `.chip`, Material Symbols `<i>`）を優先し、ハードコード配色や独自装飾 CSS を追加しない。`<style>` は WCO 領域・`app-region`・省略保護等の必須最小調整にとどめ、`<button>` 内に `<menu>` や `<button>` を入れ子にしない。
+- **公開成果物同期と単一ライセンス**: 公開ソース変更時は `bun run build:exports` で `dist/` を同期してコミットする。`MPL-2.0` と不整合な強コピーレフト専用コードや `UNLICENSED` コードを持ち込まない。
 
-## 4. 検証ゲート（完了報告前に必須実行）
+## 4. 検証コマンド
 
-コードを変更したら、完了報告前に以下がエラー・警告ゼロで通過することを確認する：
+コード変更後は、完了報告前に以下がエラー・警告ゼロで通過することを確認する：
 
-- 型・Svelte・フォーマットチェック: `bun run check`
+- `dist/` 同期・Svelte・型・未使用コード・フォーマットチェック: `bun run check`
 - ユニットテスト: `bun test`
-- プレイグラウンドビルド検証: `bun run build`
+- プレイグラウンド本番ビルド検証: `bun run build`
 - UI 変更時は `chrome-devtools` MCP による実ブラウザ描画・レイアウト・コンソールエラー 0 件確認

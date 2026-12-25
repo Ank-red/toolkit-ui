@@ -1,5 +1,6 @@
 export { mountTitlebar } from "./mountTitlebar.js";
 export {
+  buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,
   classifyChangelogCommit,
   DEFAULT_CHANGELOG_CATEGORY_ORDER,

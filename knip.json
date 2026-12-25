@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/index.ts",
+    "src/titlebar.ts",
+    "src/svelte.ts",
+    "src/vite.ts",
+    "src/core/tauriWindow.ts",
+    "src/core/themeControl.ts",
+    "src/core/changelogGroup.ts",
+    "src/core/types.ts",
+    "src/core/updater.ts",
+    "scripts/*.ts",
+    "tests/**/*.test.ts"
+  ],
+  "project": ["src/**/*.{ts,svelte}", "scripts/**/*.ts", "tests/**/*.ts"],
+  "ignoreExportsUsedInFile": {
+    "interface": true,
+    "type": true
+  }
+}

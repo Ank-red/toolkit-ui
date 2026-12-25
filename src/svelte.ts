@@ -7,6 +7,10 @@ export { default as BarTitle } from "./components/BarTitle.svelte";
 export { default as SettingsAboutPanel } from "./components/SettingsAboutPanel.svelte";
 export { default as SettingsDialog } from "./components/SettingsDialog.svelte";
 export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.ts";
+export {
   TitlebarState,
   type TitlebarMountOptions,
   type TitlebarStateOptions,

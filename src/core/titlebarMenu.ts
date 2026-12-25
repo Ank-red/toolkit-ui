@@ -8,17 +8,16 @@ import type {
 } from "./types.ts";
 
 /** メニュー開閉トリガー・ドロップダウン全体を囲むコンテナ要素セレクタ */
-export const MENU_ROOT_SELECTOR = "[data-ank-titlebar-menu-root]";
+const MENU_ROOT_SELECTOR = "[data-ank-titlebar-menu-root]";
 
 /** メニュー開閉トリガーボタンを識別するセレクタ */
-export const MENU_TRIGGER_SELECTOR = "[data-ank-menu-trigger]";
+const MENU_TRIGGER_SELECTOR = "[data-ank-menu-trigger]";
 
 /** ドロップダウンメニュー要素を識別するセレクタ */
-export const MENU_DROPDOWN_SELECTOR = "[data-ank-menu-dropdown]";
+const MENU_DROPDOWN_SELECTOR = "[data-ank-menu-dropdown]";
 
 /** 操作可能なメニュー項目ボタンのセレクタ */
-export const ENABLED_MENU_ITEM_SELECTOR =
-  'button[role="menuitem"]:not(:disabled)';
+const ENABLED_MENU_ITEM_SELECTOR = 'button[role="menuitem"]:not(:disabled)';
 
 /** 指定メニューに関連付くトリガーボタンと有効な項目ボタン群 */
 export interface MenuDomElements {

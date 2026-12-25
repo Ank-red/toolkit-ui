@@ -1,5 +1,6 @@
 export { mountTitlebar } from "./mountTitlebar.ts";
 export {
+  buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,
   classifyChangelogCommit,
   DEFAULT_CHANGELOG_CATEGORY_ORDER,
@@ -12,6 +13,7 @@ export {
   type ChangelogGroup,
   type GroupChangelogOptions,
   type ParsedChangelogEntry,
+  type RawChangelogRelease,
 } from "./core/changelogGroup.ts";
 export { isEditableTarget } from "./core/domInput.ts";
 export {

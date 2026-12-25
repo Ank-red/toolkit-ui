@@ -1,7 +1,22 @@
 /**
  * 更新履歴テキストを接頭辞別（追加・変更・修正・削除）にグルーピングする純粋ヘルパー
  */
-import type { TitlebarTone } from "./types.js";
+import type { SettingsChangelogRelease, TitlebarTone } from "./types.js";
+/** `__APP_CHANGELOG__`（`releases` 形式）の最小互換入力型 */
+export interface RawChangelogRelease {
+  /** リリースバージョン表記（例: `"v2.0.6"` または `"開発中 (未リリース)"`） */
+  readonly version?: string;
+  /** リリース日（YYYY-MM-DD） */
+  readonly date?: string;
+  /** リリースに含まれるコミット一覧 */
+  readonly commits?: ReadonlyArray<
+    | string
+    | {
+        readonly message?: string;
+        readonly subject?: string;
+      }
+  >;
+}
 /**
  * 変更履歴コミットの標準カテゴリ種別
  */
@@ -100,3 +115,10 @@ export declare function groupChangelogCommits<T extends ChangelogCommitInput>(
   commits: readonly T[],
   options?: GroupChangelogOptions,
 ): ChangelogGroup<T>[];
+/**
+ * `@ankred/toolkit-dev/vite` が注入した変更履歴リリース配列から内部コミットを除外し、
+ * `SettingsAboutPanel` 互換のリリース一覧へ整形する
+ */
+export declare function buildAboutChangelogReleases(
+  rawReleases: readonly RawChangelogRelease[],
+): SettingsChangelogRelease[];

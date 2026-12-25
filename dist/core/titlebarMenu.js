@@ -1,8 +1,7 @@
-export const MENU_ROOT_SELECTOR = "[data-ank-titlebar-menu-root]";
-export const MENU_TRIGGER_SELECTOR = "[data-ank-menu-trigger]";
-export const MENU_DROPDOWN_SELECTOR = "[data-ank-menu-dropdown]";
-export const ENABLED_MENU_ITEM_SELECTOR =
-  'button[role="menuitem"]:not(:disabled)';
+const MENU_ROOT_SELECTOR = "[data-ank-titlebar-menu-root]";
+const MENU_TRIGGER_SELECTOR = "[data-ank-menu-trigger]";
+const MENU_DROPDOWN_SELECTOR = "[data-ank-menu-dropdown]";
+const ENABLED_MENU_ITEM_SELECTOR = 'button[role="menuitem"]:not(:disabled)';
 export function isMenuSeparator(entry) {
   return entry.kind === "separator";
 }

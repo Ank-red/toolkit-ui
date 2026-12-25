@@ -5,7 +5,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.2.1-pre.2",
+  "version": "1.2.1",
   "type": "module",
   "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
   "author": {

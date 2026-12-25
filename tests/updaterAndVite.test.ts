@@ -12,23 +12,23 @@ import {
   sanitizeBeerCssFonts,
 } from "../src/vite.ts";
 
-describe("toolkit-ui 第 25 次改修検証", () => {
-  test("BarTitle.svelte が flow 配置でも is-wco と OS 退避 padding を持つ", () => {
-    const source = readFileSync(
+describe("toolkit-ui DOM入力判定・フォントサニタイザ・自動更新制御", () => {
+  test("公開ビルド済み BarTitle.svelte が flow 配置でも is-wco と OS 退避 padding を保持する", () => {
+    const builtComponent = readFileSync(
       path.resolve(
         import.meta.dir,
         "..",
-        "src",
+        "dist",
         "components",
         "BarTitle.svelte",
       ),
       "utf8",
     );
-    expect(source).toContain('"is-wco": effectiveWcoActive,');
-    expect(source).toContain(
+    expect(builtComponent).toContain('"is-wco": effectiveWcoActive');
+    expect(builtComponent).toContain(
       ".ank-titlebar:is(.is-flow, .is-static, .is-sticky).is-wco",
     );
-    expect(source).toContain(
+    expect(builtComponent).toContain(
       "padding-inline-start: env(titlebar-area-x, 0px);",
     );
   });
@@ -148,7 +148,6 @@ describe("toolkit-ui 第 25 次改修検証", () => {
       },
     });
 
-    // 1. プレリリース確認を先行起動したあと安定版へ切り替えると、旧結果は stale で捨てられる
     const prePromise = controller.check("pre-release");
     controller.setChannel("stable");
     const stableResult = await controller.check("stable");
@@ -159,7 +158,6 @@ describe("toolkit-ui 第 25 次改修検証", () => {
     expect(stableResult.stale).toBe(false);
     expect(stableResult.sameMajor?.version).toBe("1.0.2");
 
-    // 2. install 中の二重実行は拒否され、expectedVersion に承認済み 1.0.2 が渡る
     const firstInstall = controller.install("same-major");
     await expect(controller.install("same-major")).rejects.toThrow(
       /実行中です/,
@@ -175,7 +173,6 @@ describe("toolkit-ui 第 25 次改修検証", () => {
       },
     ]);
 
-    // 3. 一般的な "not found" メッセージは安定版未公開と誤認しない
     const errController = createUpdateController({
       appVersion: "1.0.0",
       channelStorageKey: "test_channel_2",

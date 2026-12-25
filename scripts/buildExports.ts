@@ -7,11 +7,11 @@
  */
 
 import path from "node:path";
-import {
-  buildSvelteLibraryExports,
-  type BuildSvelteExportsOptions,
-  type SvelteComponentExportSpec,
+import type {
+  BuildSvelteExportsOptions,
+  SvelteComponentExportSpec,
 } from "@ankred/toolkit-dev/svelteExports";
+import { buildSvelteLibraryExports } from "@ankred/toolkit-dev/svelteExports";
 import { compile, compileModule } from "svelte/compiler";
 
 /** `buildToolkitUiExports` のオプション */

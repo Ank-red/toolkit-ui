@@ -5,7 +5,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.2.1",
+  "version": "1.3.0",
   "type": "module",
   "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
   "author": {
@@ -82,10 +82,10 @@
     "dev": "bun --bun vite",
     "build": "bun --bun vite build",
     "build:exports": "bun run ./scripts/buildExports.ts",
-    "prepublishOnly": "bun run build:exports && bunx @ankred/toolkit-dev@latest assert-stable",
+    "prepublishOnly": "bun run build:exports && ank-dev assert-stable",
     "preview": "bun --bun vite preview",
-    "check": "bun run build:exports && bun run check:svelte && bun check --no-script && bunx knip && bun fmt && ank-verify",
-    "check:svelte": "bun --bun svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "fmt": "ank-fmt",
+    "check": "ank-check",
     "test": "bun test",
     "changelog": "ank-changelog",
     "release": "ank-release"
@@ -106,7 +106,7 @@
     }
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "^1.4.1",
+    "@ankred/toolkit-dev": "^1.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tauri-apps/api": "^2.13.0",
     "@tsconfig/svelte": "^5.0.9",

@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import type {
+  RuntimeLikeWindow,
+  WcoLikeNavigator,
+} from "../src/core/runtimeEnv.ts";
 import {
   detectRuntimePlatform,
   isStandaloneDisplayMode,
   isTauriRuntime,
   isWindowControlsOverlayActive,
   observeWindowControlsOverlay,
-  type RuntimeLikeWindow,
-  type WcoLikeNavigator,
 } from "../src/core/runtimeEnv.ts";
 
 describe("runtimeEnv", () => {

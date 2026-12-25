@@ -111,7 +111,7 @@ export function getThemeModeLabel(mode: ThemeMode): string {
  */
 export function applyBeerCssColorMode(resolved: ResolvedColorMode): void {
   if (typeof ui === "function") {
-    ui("mode", resolved);
+    void ui("mode", resolved);
   }
   if (typeof document !== "undefined" && document.body) {
     document.body.classList.toggle("dark", resolved === "dark");

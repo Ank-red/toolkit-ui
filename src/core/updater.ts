@@ -356,22 +356,146 @@ function isHttp404Error(err: unknown): boolean {
   );
 }
 
-/**
- * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
- */
-export function createUpdateController(
+type UpdateEndpointPlan =
+  | {
+      readonly mode: "split";
+      readonly selected: SelectedUpdateEndpoints;
+      readonly notice: string;
+    }
+  | {
+      readonly mode: "fallback-latest";
+      readonly endpoint: string;
+      readonly notice: string;
+    };
+
+async function queryUpdateCandidate(
   options: CreateUpdateControllerOptions,
-): UpdateController {
-  const allowedHosts =
-    options.allowedDownloadHosts ?? ALLOWED_RELEASE_DOWNLOAD_HOSTS;
-  const fetchImpl = options.fetchFn ?? globalThis.fetch;
+  endpoint: string,
+  expectedScope?: UpdateScope,
+): Promise<AvailableUpdateCandidate | null> {
+  const res = await options.checkEndpoint(endpoint);
+  const baseVer = res.currentVersion || options.appVersion;
+  if (!res.available || !res.version) return null;
+  const scope = classifyVersionUpgrade(baseVer, res.version);
+  if (!scope) return null;
+  if (expectedScope && scope !== expectedScope) return null;
+  return {
+    version: res.version,
+    body: res.body ?? "",
+    date: res.date,
+    endpoint,
+    scope,
+  };
+}
 
-  let checkGeneration = 0;
-  let installing = false;
-  let pendingSameMajor: AvailableUpdateCandidate | null = null;
-  let pendingMajorUpgrade: AvailableUpdateCandidate | null = null;
-  let lastCheckNotice = "";
+async function resolveUpdateEndpointPlan(params: {
+  options: CreateUpdateControllerOptions;
+  fetchImpl: typeof fetch;
+  allowedHosts: ReadonlySet<string>;
+  channel: UpdateChannel;
+}): Promise<UpdateEndpointPlan> {
+  const { options, fetchImpl, allowedHosts, channel } = params;
+  try {
+    const res = await fetchImpl(options.releasesApiUrl, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (res.ok) {
+      const releases: unknown = await res.json();
+      const selected = selectUpdateEndpointsFromReleases(
+        releases,
+        channel,
+        options.appVersion,
+        allowedHosts,
+      );
+      const notice =
+        !selected.hasAnyChannelRelease && channel === "stable"
+          ? "現在、安定版リリースはまだ公開されていません。プレリリース版チャンネルから最新版を確認できます。"
+          : "";
+      return { mode: "split", selected, notice };
+    }
+    if (channel === "stable" && res.status === 403) {
+      return {
+        mode: "fallback-latest",
+        endpoint: options.stableFallbackEndpoint,
+        notice: "",
+      };
+    }
+    throw new Error(
+      `GitHub Releases API からの取得に失敗しました (HTTP ${res.status})`,
+    );
+  } catch (err) {
+    if (channel === "stable" && err instanceof TypeError) {
+      return {
+        mode: "fallback-latest",
+        endpoint: options.stableFallbackEndpoint,
+        notice: "",
+      };
+    }
+    throw err;
+  }
+}
 
+async function fetchCandidatesForPlan(params: {
+  options: CreateUpdateControllerOptions;
+  plan: UpdateEndpointPlan;
+  isStale: () => boolean;
+}): Promise<{
+  sameMajor: AvailableUpdateCandidate | null;
+  majorUpgrade: AvailableUpdateCandidate | null;
+  aborted: boolean;
+}> {
+  const { options, plan, isStale } = params;
+  if (plan.mode === "fallback-latest") {
+    const candidate = await queryUpdateCandidate(options, plan.endpoint);
+    if (isStale())
+      return { sameMajor: null, majorUpgrade: null, aborted: true };
+    return {
+      sameMajor: candidate?.scope === "same-major" ? candidate : null,
+      majorUpgrade: candidate?.scope === "major" ? candidate : null,
+      aborted: false,
+    };
+  }
+
+  let sameMajor: AvailableUpdateCandidate | null = null;
+  let majorUpgrade: AvailableUpdateCandidate | null = null;
+  const { sameMajorEndpoint, majorUpgradeEndpoint } = plan.selected;
+
+  if (sameMajorEndpoint) {
+    sameMajor = await queryUpdateCandidate(
+      options,
+      sameMajorEndpoint,
+      "same-major",
+    );
+    if (isStale())
+      return { sameMajor: null, majorUpgrade: null, aborted: true };
+  }
+  if (majorUpgradeEndpoint) {
+    try {
+      majorUpgrade = await queryUpdateCandidate(
+        options,
+        majorUpgradeEndpoint,
+        "major",
+      );
+      if (isStale()) {
+        return { sameMajor: null, majorUpgrade: null, aborted: true };
+      }
+    } catch (majorErr) {
+      if (isStale()) {
+        return { sameMajor: null, majorUpgrade: null, aborted: true };
+      }
+      if (!sameMajor) throw majorErr;
+    }
+  }
+
+  return { sameMajor, majorUpgrade, aborted: false };
+}
+
+function createChannelStorageAccessors(
+  options: CreateUpdateControllerOptions,
+): {
+  getChannel: () => UpdateChannel;
+  writeStoredChannel: (channel: UpdateChannel) => void;
+} {
   const readStoredChannel = (): string | null => {
     if (options.storage) {
       try {
@@ -403,85 +527,33 @@ export function createUpdateController(
     return options.appVersion.includes("-") ? "pre-release" : "stable";
   };
 
+  return { getChannel, writeStoredChannel };
+}
+
+/**
+ * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
+ */
+export function createUpdateController(
+  options: CreateUpdateControllerOptions,
+): UpdateController {
+  const allowedHosts =
+    options.allowedDownloadHosts ?? ALLOWED_RELEASE_DOWNLOAD_HOSTS;
+  const fetchImpl = options.fetchFn ?? globalThis.fetch;
+  const { getChannel, writeStoredChannel } =
+    createChannelStorageAccessors(options);
+
+  let checkGeneration = 0;
+  let installing = false;
+  let pendingSameMajor: AvailableUpdateCandidate | null = null;
+  let pendingMajorUpgrade: AvailableUpdateCandidate | null = null;
+  let lastCheckNotice = "";
+
   const setChannel = (channel: UpdateChannel): void => {
     checkGeneration += 1;
     writeStoredChannel(channel);
     pendingSameMajor = null;
     pendingMajorUpgrade = null;
     lastCheckNotice = "";
-  };
-
-  const queryCandidate = async (
-    endpoint: string,
-    expectedScope?: UpdateScope,
-  ): Promise<AvailableUpdateCandidate | null> => {
-    const res = await options.checkEndpoint(endpoint);
-    const baseVer = res.currentVersion || options.appVersion;
-    if (!res.available || !res.version) return null;
-    const scope = classifyVersionUpgrade(baseVer, res.version);
-    if (!scope) return null;
-    if (expectedScope && scope !== expectedScope) return null;
-    return {
-      version: res.version,
-      body: res.body ?? "",
-      date: res.date,
-      endpoint,
-      scope,
-    };
-  };
-
-  const resolveEndpointPlan = async (
-    channel: UpdateChannel,
-  ): Promise<
-    | {
-        readonly mode: "split";
-        readonly selected: SelectedUpdateEndpoints;
-        readonly notice: string;
-      }
-    | {
-        readonly mode: "fallback-latest";
-        readonly endpoint: string;
-        readonly notice: string;
-      }
-  > => {
-    try {
-      const res = await fetchImpl(options.releasesApiUrl, {
-        headers: { Accept: "application/vnd.github+json" },
-      });
-      if (res.ok) {
-        const releases: unknown = await res.json();
-        const selected = selectUpdateEndpointsFromReleases(
-          releases,
-          channel,
-          options.appVersion,
-          allowedHosts,
-        );
-        const notice =
-          !selected.hasAnyChannelRelease && channel === "stable"
-            ? "現在、安定版リリースはまだ公開されていません。プレリリース版チャンネルから最新版を確認できます。"
-            : "";
-        return { mode: "split", selected, notice };
-      }
-      if (channel === "stable" && res.status === 403) {
-        return {
-          mode: "fallback-latest",
-          endpoint: options.stableFallbackEndpoint,
-          notice: "",
-        };
-      }
-      throw new Error(
-        `GitHub Releases API からの取得に失敗しました (HTTP ${res.status})`,
-      );
-    } catch (err) {
-      if (channel === "stable" && err instanceof TypeError) {
-        return {
-          mode: "fallback-latest",
-          endpoint: options.stableFallbackEndpoint,
-          notice: "",
-        };
-      }
-      throw err;
-    }
   };
 
   const check = async (
@@ -511,42 +583,30 @@ export function createUpdateController(
     });
 
     try {
-      const plan = await resolveEndpointPlan(channel);
+      const plan = await resolveUpdateEndpointPlan({
+        options,
+        fetchImpl,
+        allowedHosts,
+        channel,
+      });
       if (gen !== checkGeneration) return staleOutcome();
 
-      let sameMajor: AvailableUpdateCandidate | null = null;
-      let majorUpgrade: AvailableUpdateCandidate | null = null;
+      const resolved = await fetchCandidatesForPlan({
+        options,
+        plan,
+        isStale: () => gen !== checkGeneration,
+      });
+      if (resolved.aborted || gen !== checkGeneration) return staleOutcome();
 
-      if (plan.mode === "split") {
-        const { sameMajorEndpoint, majorUpgradeEndpoint } = plan.selected;
-        if (sameMajorEndpoint) {
-          sameMajor = await queryCandidate(sameMajorEndpoint, "same-major");
-          if (gen !== checkGeneration) return staleOutcome();
-        }
-        if (majorUpgradeEndpoint) {
-          try {
-            majorUpgrade = await queryCandidate(majorUpgradeEndpoint, "major");
-            if (gen !== checkGeneration) return staleOutcome();
-          } catch (majorErr) {
-            if (gen !== checkGeneration) return staleOutcome();
-            if (!sameMajor) throw majorErr;
-          }
-        }
-      } else {
-        const candidate = await queryCandidate(plan.endpoint);
-        if (gen !== checkGeneration) return staleOutcome();
-        if (candidate?.scope === "same-major") {
-          sameMajor = candidate;
-        } else if (candidate?.scope === "major") {
-          majorUpgrade = candidate;
-        }
-      }
-
-      if (gen !== checkGeneration) return staleOutcome();
-      pendingSameMajor = sameMajor;
-      pendingMajorUpgrade = majorUpgrade;
+      pendingSameMajor = resolved.sameMajor;
+      pendingMajorUpgrade = resolved.majorUpgrade;
       lastCheckNotice = plan.notice;
-      return { sameMajor, majorUpgrade, notice: plan.notice, stale: false };
+      return {
+        sameMajor: resolved.sameMajor,
+        majorUpgrade: resolved.majorUpgrade,
+        notice: plan.notice,
+        stale: false,
+      };
     } catch (err) {
       if (gen !== checkGeneration) return staleOutcome();
       pendingSameMajor = null;

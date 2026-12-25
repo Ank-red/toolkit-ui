@@ -33,6 +33,26 @@ describe("styles.css レイアウト干渉回避の回帰検証", () => {
       expect(mainBody).toContain("grid-area: auto");
       expect(mainBody).toContain("min-block-size: auto");
       expect(mainBody).toContain("overflow: visible");
+
+      const rootBody = extractRuleBody(css, ":root");
+      const tokenOrder = [
+        "--ank-z-base",
+        "--ank-z-canvas-controls",
+        "--ank-z-hud",
+        "--ank-z-floating",
+        "--ank-z-drawer",
+        "--ank-z-header",
+        "--ank-z-dialog",
+        "--ank-z-toast",
+      ] as const;
+      let prevZ = 0;
+      for (const token of tokenOrder) {
+        const match = new RegExp(`${token}\\s*:\\s*(\\d+)`).exec(rootBody);
+        expect(match).not.toBeNull();
+        const currentZ = Number(match?.[1] ?? 0);
+        expect(currentZ).toBeGreaterThan(prevZ);
+        prevZ = currentZ;
+      }
     });
   }
 

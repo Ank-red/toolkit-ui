@@ -1,9 +1,21 @@
 /**
- * `@ankred/toolkit-ui` 共通レイアウトシェルおよび最スリムスクロールバー基盤
+ * `@ankred/toolkit-ui` 共通レイアウトシェル・標準 Z レイヤートークン・最スリムスクロールバー基盤
  *
  * ルート（`html` / `body`）のスクロールによるタイトルバー右端へのスクロールバーめり込みを防ぎ、
- * タイトルバー外の `.ank-app-scroll` のみでスクロールさせる構造を提供する。
+ * タイトルバー外の `.ank-app-scroll` のみでスクロールさせる構造と、魔法数値を排した重なり順トークンを提供する。
  */
+
+/* ANKRED 標準 Z レイヤートークン（下層から上層へ単調増加） */
+:root {
+  --ank-z-base: 1;
+  --ank-z-canvas-controls: 10;
+  --ank-z-hud: 20;
+  --ank-z-floating: 30;
+  --ank-z-drawer: 40;
+  --ank-z-header: 50;
+  --ank-z-dialog: 100;
+  --ank-z-toast: 200;
+}
 
 /* アプリシェル利用時はルートスクロールを止め、コンテンツ領域へ閉じ込める */
 html:has(.ank-app-shell),

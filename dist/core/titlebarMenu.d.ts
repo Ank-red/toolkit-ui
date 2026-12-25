@@ -6,15 +6,6 @@ import type {
   TitlebarMenuEntry,
   TitlebarMenuSeparator,
 } from "./types.js";
-/** メニュー開閉トリガー・ドロップダウン全体を囲むコンテナ要素セレクタ */
-export declare const MENU_ROOT_SELECTOR = "[data-ank-titlebar-menu-root]";
-/** メニュー開閉トリガーボタンを識別するセレクタ */
-export declare const MENU_TRIGGER_SELECTOR = "[data-ank-menu-trigger]";
-/** ドロップダウンメニュー要素を識別するセレクタ */
-export declare const MENU_DROPDOWN_SELECTOR = "[data-ank-menu-dropdown]";
-/** 操作可能なメニュー項目ボタンのセレクタ */
-export declare const ENABLED_MENU_ITEM_SELECTOR =
-  'button[role="menuitem"]:not(:disabled)';
 /** 指定メニューに関連付くトリガーボタンと有効な項目ボタン群 */
 export interface MenuDomElements {
   /** メニュー開閉トリガーボタン（見つからない場合は null） */

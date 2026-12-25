@@ -57,7 +57,6 @@ export declare class TitlebarState {
    */
   syncWindowAdapter(): void;
   private closeMenuIfOutside;
-  private focusMenuTrigger;
   /**
    * 指定 ID のメニューを開く
    */

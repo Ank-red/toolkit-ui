@@ -97,5 +97,4 @@ export declare class ThemeController {
   observeSystemTheme(
     onChange?: (mode: ThemeMode, resolved: ResolvedColorMode) => void,
   ): () => void;
-  private getSystemPrefersDark;
 }

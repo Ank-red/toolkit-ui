@@ -5,6 +5,7 @@ import type { RuntimePlatform } from "./types.ts";
 
 /** Window Controls Overlay を持つ Navigator の最小構造 */
 export interface WcoLikeNavigator {
+  readonly userAgent?: string;
   readonly windowControlsOverlay?: {
     readonly visible?: boolean;
     getTitlebarAreaRect?: () => DOMRect;
@@ -29,7 +30,7 @@ export interface RuntimeLikeWindow {
  */
 export function isTauriRuntime(
   win: RuntimeLikeWindow | undefined = typeof window !== "undefined"
-    ? (window as unknown as RuntimeLikeWindow)
+    ? window
     : undefined,
 ): boolean {
   return Boolean(
@@ -43,7 +44,7 @@ export function isTauriRuntime(
  */
 export function isWindowControlsOverlayActive(
   nav: WcoLikeNavigator | undefined = typeof navigator !== "undefined"
-    ? (navigator as unknown as WcoLikeNavigator)
+    ? navigator
     : undefined,
 ): boolean {
   return Boolean(nav?.windowControlsOverlay?.visible);
@@ -55,7 +56,7 @@ export function isWindowControlsOverlayActive(
  */
 export function isStandaloneDisplayMode(
   win: RuntimeLikeWindow | undefined = typeof window !== "undefined"
-    ? (window as unknown as RuntimeLikeWindow)
+    ? window
     : undefined,
 ): boolean {
   if (!win || typeof win.matchMedia !== "function") {
@@ -73,7 +74,7 @@ export function isStandaloneDisplayMode(
  */
 export function detectRuntimePlatform(
   win: RuntimeLikeWindow | undefined = typeof window !== "undefined"
-    ? (window as unknown as RuntimeLikeWindow)
+    ? window
     : undefined,
 ): RuntimePlatform {
   if (isTauriRuntime(win)) {
@@ -97,7 +98,7 @@ export function detectRuntimePlatform(
 export function observeWindowControlsOverlay(
   onChange: (visible: boolean) => void,
   nav: WcoLikeNavigator | undefined = typeof navigator !== "undefined"
-    ? (navigator as unknown as WcoLikeNavigator)
+    ? navigator
     : undefined,
 ): () => void {
   const overlay = nav?.windowControlsOverlay;

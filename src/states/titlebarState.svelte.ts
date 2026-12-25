@@ -132,7 +132,7 @@ export class TitlebarState {
         event.preventDefault();
         event.stopPropagation();
         this.openMenuId = null;
-        this.focusMenuTrigger(closedId);
+        findMenuTrigger(closedId)?.focus();
       }
     };
 
@@ -225,10 +225,6 @@ export class TitlebarState {
       return;
     }
     this.openMenuId = null;
-  }
-
-  private focusMenuTrigger(menuId: string): void {
-    findMenuTrigger(menuId)?.focus();
   }
 
   /**

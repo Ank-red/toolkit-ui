@@ -34,6 +34,26 @@ export function parseSemverTag(tag) {
     prerelease: match[4] ? match[4].split(".") : [],
   };
 }
+function comparePrereleaseSegments(preA, preB) {
+  const aHasPre = preA.length > 0;
+  const bHasPre = preB.length > 0;
+  if (!aHasPre && bHasPre) return 1;
+  if (aHasPre && !bHasPre) return -1;
+  const len = Math.max(preA.length, preB.length);
+  for (let i = 0; i < len; i += 1) {
+    const idA = preA[i];
+    const idB = preB[i];
+    if (idA === undefined) return -1;
+    if (idB === undefined) return 1;
+    if (idA === idB) continue;
+    const aIsNum = /^\d+$/.test(idA);
+    const bIsNum = /^\d+$/.test(idB);
+    if (aIsNum && bIsNum) return Number(idA) - Number(idB);
+    if (aIsNum !== bIsNum) return aIsNum ? -1 : 1;
+    return idA < idB ? -1 : 1;
+  }
+  return 0;
+}
 export function compareReleaseSemver(tagA, tagB, publishedAtA, publishedAtB) {
   const semA = parseSemverTag(tagA);
   const semB = parseSemverTag(tagB);
@@ -41,23 +61,8 @@ export function compareReleaseSemver(tagA, tagB, publishedAtA, publishedAtB) {
     if (semA.major !== semB.major) return semA.major - semB.major;
     if (semA.minor !== semB.minor) return semA.minor - semB.minor;
     if (semA.patch !== semB.patch) return semA.patch - semB.patch;
-    const aHasPre = semA.prerelease.length > 0;
-    const bHasPre = semB.prerelease.length > 0;
-    if (!aHasPre && bHasPre) return 1;
-    if (aHasPre && !bHasPre) return -1;
-    const len = Math.max(semA.prerelease.length, semB.prerelease.length);
-    for (let i = 0; i < len; i += 1) {
-      const idA = semA.prerelease[i];
-      const idB = semB.prerelease[i];
-      if (idA === undefined) return -1;
-      if (idB === undefined) return 1;
-      if (idA === idB) continue;
-      const aIsNum = /^\d+$/.test(idA);
-      const bIsNum = /^\d+$/.test(idB);
-      if (aIsNum && bIsNum) return Number(idA) - Number(idB);
-      if (aIsNum !== bIsNum) return aIsNum ? -1 : 1;
-      return idA < idB ? -1 : 1;
-    }
+    const preDiff = comparePrereleaseSegments(semA.prerelease, semB.prerelease);
+    if (preDiff !== 0) return preDiff;
   }
   const timeA = publishedAtA ? Date.parse(publishedAtA) : Number.NaN;
   const timeB = publishedAtB ? Date.parse(publishedAtB) : Number.NaN;
@@ -79,6 +84,30 @@ export function classifyVersionUpgrade(currentVersion, candidateVersion) {
   if (cand.major > cur.major) return "major";
   return null;
 }
+function toValidReleaseCandidate(item, channel, allowedHosts) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const rel = item;
+  if (rel.draft === true) return null;
+  if (channel === "stable" && rel.prerelease === true) return null;
+  const tagName = typeof rel.tag_name === "string" ? rel.tag_name.trim() : "";
+  if (!tagName) return null;
+  const assets = Array.isArray(rel.assets) ? rel.assets : [];
+  const latestAsset = assets.find(
+    (a) => a && typeof a === "object" && a.name === "latest.json",
+  );
+  const rawUrl =
+    typeof latestAsset?.browser_download_url === "string"
+      ? latestAsset.browser_download_url
+      : "";
+  const safeUrl = validateReleaseDownloadUrl(rawUrl, allowedHosts);
+  if (!safeUrl) return null;
+  return {
+    tagName,
+    publishedAt:
+      typeof rel.published_at === "string" ? rel.published_at.trim() : "",
+    endpoint: safeUrl,
+  };
+}
 export function selectUpdateEndpointsFromReleases(
   rawReleases,
   channel,
@@ -95,28 +124,8 @@ export function selectUpdateEndpointsFromReleases(
   if (!Array.isArray(rawReleases)) return empty;
   const candidates = [];
   for (const item of rawReleases) {
-    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
-    const rel = item;
-    if (rel.draft === true) continue;
-    if (channel === "stable" && rel.prerelease === true) continue;
-    const tagName = typeof rel.tag_name === "string" ? rel.tag_name.trim() : "";
-    if (!tagName) continue;
-    const assets = Array.isArray(rel.assets) ? rel.assets : [];
-    const latestAsset = assets.find(
-      (a) => a && typeof a === "object" && a.name === "latest.json",
-    );
-    const rawUrl =
-      typeof latestAsset?.browser_download_url === "string"
-        ? latestAsset.browser_download_url
-        : "";
-    const safeUrl = validateReleaseDownloadUrl(rawUrl, allowedHosts);
-    if (!safeUrl) continue;
-    candidates.push({
-      tagName,
-      publishedAt:
-        typeof rel.published_at === "string" ? rel.published_at.trim() : "",
-      endpoint: safeUrl,
-    });
+    const candidate = toValidReleaseCandidate(item, channel, allowedHosts);
+    if (candidate) candidates.push(candidate);
   }
   if (candidates.length === 0) return empty;
   candidates.sort((a, b) =>

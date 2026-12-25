@@ -68,6 +68,15 @@ export function applyBeerCssThemeColor(hexColor) {
     ui("theme", trimmed);
   }
 }
+function readSystemPrefersDark() {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return false;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
 
 export class ThemeController {
   storageKey;
@@ -89,7 +98,7 @@ export class ThemeController {
     return this.currentMode;
   }
   get resolved() {
-    return resolveColorMode(this.currentMode, this.getSystemPrefersDark());
+    return resolveColorMode(this.currentMode, readSystemPrefersDark());
   }
   restore() {
     try {
@@ -143,14 +152,5 @@ export class ThemeController {
     return () => {
       media.removeEventListener("change", listener);
     };
-  }
-  getSystemPrefersDark() {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return false;
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 }

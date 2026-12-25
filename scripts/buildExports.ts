@@ -39,6 +39,10 @@ const SVELTE_COMPONENT_SPECS: readonly SvelteComponentExportSpec[] = [
 ];
 
 const SVELTE_ENTRY_EXTRA_DTS = `export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.js";
+export {
   TitlebarState,
   type TitlebarMountOptions,
   type TitlebarStateOptions,

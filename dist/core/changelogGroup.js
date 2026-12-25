@@ -1,3 +1,5 @@
+const INTERNAL_COMMIT_PATTERN =
+  /^(?:dev|chore|ci|test|build)(?:\([^)]*\))?!?\s*[:：]/i;
 export const CHANGELOG_CATEGORY_META = {
   add: {
     category: "add",
@@ -123,4 +125,35 @@ export function groupChangelogCommits(commits, options = {}) {
     });
   }
   return groups;
+}
+export function buildAboutChangelogReleases(rawReleases) {
+  const result = [];
+  for (const rel of rawReleases) {
+    const rawVersion = (rel.version ?? "").trim();
+    if (!rawVersion) continue;
+    const version = /^\d+\.\d+\.\d+/.test(rawVersion)
+      ? `v${rawVersion}`
+      : rawVersion;
+    const commits = [];
+    for (const item of rel.commits ?? []) {
+      const message = (
+        typeof item === "string" ? item : (item.message ?? item.subject ?? "")
+      ).trim();
+      if (
+        !message ||
+        INTERNAL_COMMIT_PATTERN.test(message) ||
+        /^temp$/i.test(message)
+      ) {
+        continue;
+      }
+      commits.push({ message });
+    }
+    if (commits.length === 0) continue;
+    result.push({
+      version,
+      ...(rel.date ? { date: rel.date } : {}),
+      commits,
+    });
+  }
+  return result;
 }

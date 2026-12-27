@@ -133,6 +133,16 @@ export function applyBeerCssThemeColor(hexColor: string): void {
   }
 }
 
+function readSystemPrefersDark(): boolean {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return false;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
 /**
  * BeerCSS v5 標準テーマの復元・永続化・システム追従を一元管理するクラス
  */
@@ -161,7 +171,7 @@ export class ThemeController {
 
   /** 実効カラーモード（light / dark） */
   get resolved(): ResolvedColorMode {
-    return resolveColorMode(this.currentMode, this.getSystemPrefersDark());
+    return resolveColorMode(this.currentMode, readSystemPrefersDark());
   }
 
   /**
@@ -237,15 +247,5 @@ export class ThemeController {
     return () => {
       media.removeEventListener("change", listener);
     };
-  }
-
-  private getSystemPrefersDark(): boolean {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return false;
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 }

@@ -4,6 +4,7 @@
 import type { RuntimePlatform } from "./types.js";
 /** Window Controls Overlay を持つ Navigator の最小構造 */
 export interface WcoLikeNavigator {
+  readonly userAgent?: string;
   readonly windowControlsOverlay?: {
     readonly visible?: boolean;
     getTitlebarAreaRect?: () => DOMRect;

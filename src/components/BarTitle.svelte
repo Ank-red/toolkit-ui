@@ -19,6 +19,7 @@
     resolveAdjacentMenuId,
     resolveDropdownKeyAction,
     resolveMenuTriggerKeyAction,
+    resolveTabbableMenuId,
   } from "../core/titlebarMenu.ts";
   import type { BarTitleProps } from "../core/svelteComponentProps.ts";
   import type { ThemeMode, TitlebarMenu } from "../core/types.ts";
@@ -58,27 +59,32 @@
     trailing = undefined,
   }: BarTitleProps = $props();
 
-  const state = new TitlebarState({
+  const titlebarState = new TitlebarState({
     getWindowAdapter: () => windowAdapter,
     onThemeChange: (mode, resolved) => onThemeChange?.(mode, resolved),
   });
 
-  const effectiveWcoActive = $derived(forceWcoMode ?? state.isWcoActive);
+  let menuBarEl = $state<HTMLDivElement | null>(null);
+  let preferredMenuId = $state<string | null>(null);
+
+  const effectiveWcoActive = $derived(
+    forceWcoMode ?? titlebarState.isWcoActive,
+  );
   const hasSupportedAdapter = $derived(Boolean(windowAdapter?.isSupported()));
   const useFallbackTauriDragAttr = $derived(
-    !hasSupportedAdapter && state.isTauri,
+    !hasSupportedAdapter && titlebarState.isTauri,
   );
   const isVisible = $derived(
     shouldRenderTitlebar({
       visibility,
-      isTauri: state.isTauri,
+      isTauri: titlebarState.isTauri,
       isWcoActive: effectiveWcoActive,
     }),
   );
   const showCaptions = $derived(
     shouldShowCaptionButtons({
       showWindowControls,
-      isTauri: state.isTauri,
+      isTauri: titlebarState.isTauri,
       hasAdapter: hasSupportedAdapter,
       isWcoActive: effectiveWcoActive,
     }),
@@ -94,9 +100,17 @@
   const effectiveSyncSafeTop = $derived(
     syncSafeTop ?? !isFlowTitlebarPosition(position),
   );
+  const activeOpenMenuId = $derived(
+    menus.some((menu) => !menu.disabled && menu.id === titlebarState.openMenuId)
+      ? titlebarState.openMenuId
+      : null,
+  );
+  const tabbableMenuId = $derived(
+    resolveTabbableMenuId(menus, activeOpenMenuId, preferredMenuId),
+  );
   const versionLabel = $derived(formatVersionLabel(version));
   const activeThemeMode = $derived<ThemeMode>(
-    themeMode ?? state.internalThemeMode,
+    themeMode ?? titlebarState.internalThemeMode,
   );
   const themeIcon = $derived(getThemeModeIcon(activeThemeMode));
   const themeLabel = $derived(getThemeModeLabel(activeThemeMode));
@@ -124,13 +138,26 @@
 
   $effect(() => {
     void windowAdapter;
-    state.syncWindowAdapter();
+    titlebarState.syncWindowAdapter();
+  });
+
+  $effect(() => {
+    titlebarState.setMenuRoot(menuBarEl ?? null);
+    return () => {
+      titlebarState.setMenuRoot(null);
+    };
+  });
+
+  $effect(() => {
+    if (titlebarState.openMenuId !== null && activeOpenMenuId === null) {
+      titlebarState.closeMenu();
+    }
   });
 
   onMount(() => {
     const useInternalTheme =
       showThemeToggle && themeMode === undefined && !onToggleTheme;
-    return state.mount({
+    return titlebarState.mount({
       enableInternalTheme: useInternalTheme,
       allowSystemTheme,
       themeStorageKey,
@@ -138,16 +165,16 @@
   });
 
   function handleMenuItemSelect(action?: () => void): void {
-    state.closeMenu();
+    titlebarState.closeMenu();
     action?.();
   }
 
   function handleThemeClick(): void {
-    state.closeMenu();
+    titlebarState.closeMenu();
     if (onToggleTheme) {
       onToggleTheme();
     } else {
-      state.cycleInternalTheme();
+      titlebarState.cycleInternalTheme();
     }
   }
 
@@ -156,9 +183,13 @@
     position: "first" | "last",
   ): Promise<void> {
     await tick();
-    const { items } = findMenuElements(menuId);
+    const { trigger, items } = findMenuElements(menuId, menuBarEl);
     const target = position === "first" ? items[0] : items[items.length - 1];
-    target?.focus();
+    if (target) {
+      target.focus();
+    } else {
+      trigger?.focus();
+    }
   }
 
   function moveMenuByDelta(
@@ -170,20 +201,27 @@
     if (!nextMenuId) {
       return;
     }
-    if (openAndFocusItem || state.openMenuId !== null) {
-      state.openMenu(nextMenuId);
+    preferredMenuId = nextMenuId;
+    if (openAndFocusItem || activeOpenMenuId !== null) {
+      titlebarState.openMenu(nextMenuId);
       if (openAndFocusItem) {
         void focusDropdownItem(nextMenuId, "first");
         return;
       }
     }
-    findMenuTrigger(nextMenuId)?.focus();
+    findMenuTrigger(nextMenuId, menuBarEl)?.focus();
   }
 
   function handleMenuTriggerKeyDown(
     event: KeyboardEvent,
     menu: TitlebarMenu,
   ): void {
+    if (event.key === "Tab") {
+      if (titlebarState.openMenuId !== null) {
+        titlebarState.closeMenu();
+      }
+      return;
+    }
     if (menu.disabled) {
       return;
     }
@@ -193,7 +231,8 @@
     }
     event.preventDefault();
     if (action.type === "open-item") {
-      state.openMenu(menu.id);
+      preferredMenuId = menu.id;
+      titlebarState.openMenu(menu.id);
       void focusDropdownItem(menu.id, action.position);
     } else {
       moveMenuByDelta(menu.id, action.delta, false);
@@ -204,7 +243,11 @@
     event: KeyboardEvent,
     menu: TitlebarMenu,
   ): void {
-    const { items } = findMenuElements(menu.id);
+    if (event.key === "Tab") {
+      titlebarState.closeMenu();
+      return;
+    }
+    const { items } = findMenuElements(menu.id, menuBarEl);
     if (items.length === 0) {
       return;
     }
@@ -245,7 +288,7 @@
     data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
   >
     <!-- 左側: アプリアイコン・ドロップダウンメニューバー・左寄せ時のタイトル -->
-    <div class="ank-titlebar-left" data-ank-titlebar-menu-root data-ank-no-drag>
+    <div class="ank-titlebar-left" data-ank-no-drag>
       {#if iconSrc}
         <img
           src={iconSrc}
@@ -262,9 +305,11 @@
 
       {#if menus.length > 0}
         <div
+          bind:this={menuBarEl}
           class="ank-menu-bar"
           role="menubar"
           aria-label="アプリケーションメニュー"
+          data-ank-titlebar-menu-root
         >
           {#each menus as menu (menu.id)}
             <div class="ank-menu-item">
@@ -272,15 +317,32 @@
                 type="button"
                 class={[
                   "transparent small ank-menu-trigger",
-                  { active: state.openMenuId === menu.id },
+                  { active: activeOpenMenuId === menu.id },
                 ]}
                 role="menuitem"
                 aria-haspopup="menu"
-                aria-expanded={state.openMenuId === menu.id}
+                aria-expanded={activeOpenMenuId === menu.id}
+                tabindex={menu.disabled
+                  ? undefined
+                  : tabbableMenuId === menu.id
+                    ? 0
+                    : -1}
                 data-ank-menu-trigger={menu.id}
                 disabled={menu.disabled}
-                onclick={() => state.toggleMenu(menu.id)}
-                onmouseenter={() => state.hoverMenu(menu.id)}
+                onfocus={() => {
+                  preferredMenuId = menu.id;
+                }}
+                onclick={() => {
+                  if (!menu.disabled) {
+                    preferredMenuId = menu.id;
+                    titlebarState.toggleMenu(menu.id);
+                  }
+                }}
+                onmouseenter={() => {
+                  if (!menu.disabled) {
+                    titlebarState.hoverMenu(menu.id);
+                  }
+                }}
                 onkeydown={(event) => handleMenuTriggerKeyDown(event, menu)}
               >
                 <span>{menu.label}</span>
@@ -292,8 +354,8 @@
 
               <menu
                 class={[
-                  "no-wrap left ank-dropdown",
-                  { active: state.openMenuId === menu.id },
+                  "no-wrap ank-dropdown",
+                  { "is-open": activeOpenMenuId === menu.id },
                 ]}
                 role="menu"
                 data-ank-menu-dropdown={menu.id}
@@ -313,6 +375,7 @@
                           { bold: entry.selected },
                         ]}
                         role="menuitem"
+                        tabindex={-1}
                         disabled={entry.disabled}
                         onclick={() => handleMenuItemSelect(entry.onSelect)}
                       >
@@ -361,8 +424,8 @@
       class={["ank-titlebar-drag", { "align-left": titleAlign === "left" }]}
       role="presentation"
       data-tauri-drag-region={useFallbackTauriDragAttr ? "" : undefined}
-      onmousedown={(event) => state.startDrag(event)}
-      ondblclick={(event) => state.toggleMaximize(event)}
+      onmousedown={(event) => titlebarState.startDrag(event)}
+      ondblclick={(event) => titlebarState.toggleMaximize(event)}
     >
       {#if center}
         {@render center()}
@@ -498,7 +561,7 @@
           class="transparent square ank-win-btn"
           aria-label="最小化"
           title="最小化"
-          onclick={() => state.minimize()}
+          onclick={() => titlebarState.minimize()}
         >
           <i class="tiny" aria-hidden="true">remove</i>
         </button>
@@ -506,12 +569,12 @@
         <button
           type="button"
           class="transparent square ank-win-btn"
-          aria-label={state.isMaximized ? "元のサイズに戻す" : "最大化"}
-          title={state.isMaximized ? "元のサイズに戻す" : "最大化"}
-          onclick={() => state.toggleMaximize()}
+          aria-label={titlebarState.isMaximized ? "元のサイズに戻す" : "最大化"}
+          title={titlebarState.isMaximized ? "元のサイズに戻す" : "最大化"}
+          onclick={() => titlebarState.toggleMaximize()}
         >
           <i class="tiny" aria-hidden="true"
-            >{state.isMaximized ? "filter_none" : "crop_square"}</i
+            >{titlebarState.isMaximized ? "filter_none" : "crop_square"}</i
           >
         </button>
 
@@ -520,7 +583,7 @@
           class="transparent square ank-win-btn ank-close-btn"
           aria-label="閉じる"
           title="閉じる"
-          onclick={() => state.close()}
+          onclick={() => titlebarState.close()}
         >
           <i class="tiny" aria-hidden="true">close</i>
         </button>
@@ -644,7 +707,7 @@
     padding-inline: 0.55rem;
   }
 
-  .ank-dropdown {
+  .ank-menu-item > menu.ank-dropdown {
     block-size: max-content;
     inset-block-end: auto;
     inset-block-start: 100%;
@@ -652,11 +715,19 @@
     inset-inline-start: 0;
     max-inline-size: calc(100vw - 1rem);
     min-inline-size: 13.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: none;
+    transition: none;
+    visibility: hidden;
     z-index: 1100;
   }
 
-  .ank-dropdown.active {
+  .ank-menu-item > menu.ank-dropdown.is-open {
+    opacity: 1;
+    pointer-events: auto;
     transform: none;
+    visibility: visible;
   }
 
   .ank-dropdown > li {

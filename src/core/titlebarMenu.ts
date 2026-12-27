@@ -40,8 +40,15 @@ export function isMenuSeparator(
 /**
  * イベントターゲットがタイトルバーメニュー領域内かどうかを判定する
  * @param target PointerEvent / FocusEvent の target
+ * @param menuRoot 判定対象インスタンスのメニューバー要素（省略時は属性セレクタで判定）
  */
-export function isInsideMenuRoot(target: EventTarget | null): boolean {
+export function isInsideMenuRoot(
+  target: EventTarget | null,
+  menuRoot?: Element | null,
+): boolean {
+  if (menuRoot) {
+    return target instanceof Node && menuRoot.contains(target);
+  }
   return (
     target instanceof Element && Boolean(target.closest(MENU_ROOT_SELECTOR))
   );
@@ -50,12 +57,17 @@ export function isInsideMenuRoot(target: EventTarget | null): boolean {
 /**
  * 指定 ID のメニュートリガーボタンを DOM から検索する
  * @param menuId 対象メニュー ID
+ * @param root 検索起点ノード（省略時は document）
  */
-export function findMenuTrigger(menuId: string): HTMLButtonElement | null {
-  if (typeof document === "undefined") {
+export function findMenuTrigger(
+  menuId: string,
+  root?: ParentNode | null,
+): HTMLButtonElement | null {
+  const scope = root ?? (typeof document === "undefined" ? null : document);
+  if (!scope) {
     return null;
   }
-  for (const el of document.querySelectorAll<HTMLButtonElement>(
+  for (const el of scope.querySelectorAll<HTMLButtonElement>(
     MENU_TRIGGER_SELECTOR,
   )) {
     if (el.dataset.ankMenuTrigger === menuId) {
@@ -68,14 +80,19 @@ export function findMenuTrigger(menuId: string): HTMLButtonElement | null {
 /**
  * 指定 ID のメニュートリガーボタンと有効なドロップダウン項目一覧を取得する
  * @param menuId 対象メニュー ID
+ * @param root 検索起点ノード（省略時は document）
  */
-export function findMenuElements(menuId: string): MenuDomElements {
-  if (typeof document === "undefined") {
+export function findMenuElements(
+  menuId: string,
+  root?: ParentNode | null,
+): MenuDomElements {
+  const scope = root ?? (typeof document === "undefined" ? null : document);
+  if (!scope) {
     return { trigger: null, items: [] };
   }
-  const trigger = findMenuTrigger(menuId);
+  const trigger = findMenuTrigger(menuId, scope);
   let dropdown: HTMLElement | null = null;
-  for (const el of document.querySelectorAll<HTMLElement>(
+  for (const el of scope.querySelectorAll<HTMLElement>(
     MENU_DROPDOWN_SELECTOR,
   )) {
     if (el.dataset.ankMenuDropdown === menuId) {
@@ -91,6 +108,36 @@ export function findMenuElements(menuId: string): MenuDomElements {
       )
     : [];
   return { trigger, items };
+}
+
+/**
+ * メニューバーの単一 Tab ストップ（tabindex=0）を付与すべき有効メニュー ID を返す
+ * @param menus メニュー定義配列
+ * @param openMenuId 現在展開中のメニュー ID
+ * @param preferredMenuId 直近でフォーカス・操作されたメニュー ID
+ */
+export function resolveTabbableMenuId(
+  menus: readonly TitlebarMenu[],
+  openMenuId: string | null,
+  preferredMenuId: string | null,
+): string | null {
+  const enabledMenus = menus.filter((menu) => !menu.disabled);
+  if (enabledMenus.length === 0) {
+    return null;
+  }
+  if (
+    openMenuId !== null &&
+    enabledMenus.some((menu) => menu.id === openMenuId)
+  ) {
+    return openMenuId;
+  }
+  if (
+    preferredMenuId !== null &&
+    enabledMenus.some((menu) => menu.id === preferredMenuId)
+  ) {
+    return preferredMenuId;
+  }
+  return enabledMenus[0]?.id ?? null;
 }
 
 /**

@@ -23,20 +23,41 @@ export declare function isMenuSeparator(
 /**
  * イベントターゲットがタイトルバーメニュー領域内かどうかを判定する
  * @param target PointerEvent / FocusEvent の target
+ * @param menuRoot 判定対象インスタンスのメニューバー要素（省略時は属性セレクタで判定）
  */
-export declare function isInsideMenuRoot(target: EventTarget | null): boolean;
+export declare function isInsideMenuRoot(
+  target: EventTarget | null,
+  menuRoot?: Element | null,
+): boolean;
 /**
  * 指定 ID のメニュートリガーボタンを DOM から検索する
  * @param menuId 対象メニュー ID
+ * @param root 検索起点ノード（省略時は document）
  */
 export declare function findMenuTrigger(
   menuId: string,
+  root?: ParentNode | null,
 ): HTMLButtonElement | null;
 /**
  * 指定 ID のメニュートリガーボタンと有効なドロップダウン項目一覧を取得する
  * @param menuId 対象メニュー ID
+ * @param root 検索起点ノード（省略時は document）
  */
-export declare function findMenuElements(menuId: string): MenuDomElements;
+export declare function findMenuElements(
+  menuId: string,
+  root?: ParentNode | null,
+): MenuDomElements;
+/**
+ * メニューバーの単一 Tab ストップ（tabindex=0）を付与すべき有効メニュー ID を返す
+ * @param menus メニュー定義配列
+ * @param openMenuId 現在展開中のメニュー ID
+ * @param preferredMenuId 直近でフォーカス・操作されたメニュー ID
+ */
+export declare function resolveTabbableMenuId(
+  menus: readonly TitlebarMenu[],
+  openMenuId: string | null,
+  preferredMenuId: string | null,
+): string | null;
 /**
  * 有効なメニューの中から前後へ循環移動した次のメニュー ID を返す
  * @param menus メニュー定義配列

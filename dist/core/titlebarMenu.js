@@ -5,29 +5,34 @@ const ENABLED_MENU_ITEM_SELECTOR = 'button[role="menuitem"]:not(:disabled)';
 export function isMenuSeparator(entry) {
   return entry.kind === "separator";
 }
-export function isInsideMenuRoot(target) {
+export function isInsideMenuRoot(target, menuRoot) {
+  if (menuRoot) {
+    return target instanceof Node && menuRoot.contains(target);
+  }
   return (
     target instanceof Element && Boolean(target.closest(MENU_ROOT_SELECTOR))
   );
 }
-export function findMenuTrigger(menuId) {
-  if (typeof document === "undefined") {
+export function findMenuTrigger(menuId, root) {
+  const scope = root ?? (typeof document === "undefined" ? null : document);
+  if (!scope) {
     return null;
   }
-  for (const el of document.querySelectorAll(MENU_TRIGGER_SELECTOR)) {
+  for (const el of scope.querySelectorAll(MENU_TRIGGER_SELECTOR)) {
     if (el.dataset.ankMenuTrigger === menuId) {
       return el;
     }
   }
   return null;
 }
-export function findMenuElements(menuId) {
-  if (typeof document === "undefined") {
+export function findMenuElements(menuId, root) {
+  const scope = root ?? (typeof document === "undefined" ? null : document);
+  if (!scope) {
     return { trigger: null, items: [] };
   }
-  const trigger = findMenuTrigger(menuId);
+  const trigger = findMenuTrigger(menuId, scope);
   let dropdown = null;
-  for (const el of document.querySelectorAll(MENU_DROPDOWN_SELECTOR)) {
+  for (const el of scope.querySelectorAll(MENU_DROPDOWN_SELECTOR)) {
     if (el.dataset.ankMenuDropdown === menuId) {
       dropdown = el;
       break;
@@ -37,6 +42,25 @@ export function findMenuElements(menuId) {
     ? Array.from(dropdown.querySelectorAll(ENABLED_MENU_ITEM_SELECTOR))
     : [];
   return { trigger, items };
+}
+export function resolveTabbableMenuId(menus, openMenuId, preferredMenuId) {
+  const enabledMenus = menus.filter((menu) => !menu.disabled);
+  if (enabledMenus.length === 0) {
+    return null;
+  }
+  if (
+    openMenuId !== null &&
+    enabledMenus.some((menu) => menu.id === openMenuId)
+  ) {
+    return openMenuId;
+  }
+  if (
+    preferredMenuId !== null &&
+    enabledMenus.some((menu) => menu.id === preferredMenuId)
+  ) {
+    return preferredMenuId;
+  }
+  return enabledMenus[0]?.id ?? null;
 }
 export function resolveAdjacentMenuId(menus, currentMenuId, delta) {
   const enabledMenus = menus.filter((menu) => !menu.disabled);

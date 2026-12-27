@@ -24,12 +24,16 @@ export class TitlebarState {
   themeController = null;
   onThemeChange;
   mounted = false;
+  menuRoot = null;
   adapterBindGeneration = 0;
   unlistenResize = null;
   boundAdapter = null;
   constructor(options = {}) {
     this.getWindowAdapter = options.getWindowAdapter ?? (() => null);
     this.onThemeChange = options.onThemeChange;
+  }
+  setMenuRoot(element) {
+    this.menuRoot = element;
   }
   mount(options = {}) {
     this.mounted = true;
@@ -69,7 +73,7 @@ export class TitlebarState {
         event.preventDefault();
         event.stopPropagation();
         this.openMenuId = null;
-        findMenuTrigger(closedId)?.focus();
+        findMenuTrigger(closedId, this.menuRoot)?.focus();
       }
     };
     const handlePointerDown = (event) => {
@@ -78,14 +82,19 @@ export class TitlebarState {
     const handleFocusIn = (event) => {
       this.closeMenuIfOutside(event.target);
     };
+    const handleWindowBlur = () => {
+      this.closeMenu();
+    };
     if (typeof window !== "undefined") {
       window.addEventListener("keydown", handleKeyDown, true);
       window.addEventListener("pointerdown", handlePointerDown);
       window.addEventListener("focusin", handleFocusIn);
+      window.addEventListener("blur", handleWindowBlur);
     }
     return () => {
       disposed = true;
       this.mounted = false;
+      this.menuRoot = null;
       this.adapterBindGeneration += 1;
       cleanupWco();
       cleanupSystemTheme();
@@ -96,6 +105,7 @@ export class TitlebarState {
         window.removeEventListener("keydown", handleKeyDown, true);
         window.removeEventListener("pointerdown", handlePointerDown);
         window.removeEventListener("focusin", handleFocusIn);
+        window.removeEventListener("blur", handleWindowBlur);
       }
     };
   }
@@ -140,7 +150,7 @@ export class TitlebarState {
     initWindowListeners();
   }
   closeMenuIfOutside(target) {
-    if (this.openMenuId === null || isInsideMenuRoot(target)) {
+    if (this.openMenuId === null || isInsideMenuRoot(target, this.menuRoot)) {
       return;
     }
     this.openMenuId = null;
@@ -154,6 +164,12 @@ export class TitlebarState {
   hoverMenu(menuId) {
     if (this.openMenuId !== null && this.openMenuId !== menuId) {
       this.openMenuId = menuId;
+      if (
+        typeof document !== "undefined" &&
+        isInsideMenuRoot(document.activeElement, this.menuRoot)
+      ) {
+        findMenuTrigger(menuId, this.menuRoot)?.focus({ preventScroll: true });
+      }
     }
   }
   closeMenu() {

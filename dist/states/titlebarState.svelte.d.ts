@@ -42,10 +42,16 @@ export declare class TitlebarState {
   private themeController;
   private readonly onThemeChange?;
   private mounted;
+  private menuRoot;
   private adapterBindGeneration;
   private unlistenResize;
   private boundAdapter;
   constructor(options?: TitlebarStateOptions);
+  /**
+   * このタイトルバーインスタンスが管理するメニューバー要素を登録する
+   * @param element メニューバーコンテナ要素（解除時は null）
+   */
+  setMenuRoot(element: HTMLElement | null): void;
   /**
    * 環境判定・WCO 監視・ウィンドウ最大化追従・外クリック／Escape／フォーカス外れ監視を開始する
    * @param options マウント時の内蔵テーマ設定

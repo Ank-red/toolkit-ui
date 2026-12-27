@@ -1,12 +1,18 @@
 import { describe, expect, test } from "bun:test";
+import { registerSvelteRunesTestLoader } from "@ankred/toolkit-dev/testing";
+import { compileModule } from "svelte/compiler";
 import {
+  isInsideMenuRoot,
   isMenuSeparator,
   resolveAdjacentMenuId,
   resolveDropdownFocusIndex,
   resolveDropdownKeyAction,
   resolveMenuTriggerKeyAction,
+  resolveTabbableMenuId,
 } from "../src/core/titlebarMenu.ts";
 import type { TitlebarMenu } from "../src/core/types.ts";
+
+registerSvelteRunesTestLoader(compileModule);
 
 const SAMPLE_MENUS: readonly TitlebarMenu[] = [
   { id: "file", label: "ファイル", items: [] },
@@ -79,5 +85,132 @@ describe("titlebarMenu", () => {
       delta: 1,
     });
     expect(resolveDropdownKeyAction("Escape", 1, 4)).toBeNull();
+  });
+
+  test("単一 Tab ストップ対象メニュー ID の解決", () => {
+    expect(resolveTabbableMenuId(SAMPLE_MENUS, "view", "help")).toBe("view");
+    expect(resolveTabbableMenuId(SAMPLE_MENUS, "edit", "help")).toBe("help");
+    expect(resolveTabbableMenuId(SAMPLE_MENUS, null, "help")).toBe("help");
+    expect(resolveTabbableMenuId(SAMPLE_MENUS, null, "edit")).toBe("file");
+    expect(resolveTabbableMenuId(SAMPLE_MENUS, "missing", "missing")).toBe(
+      "file",
+    );
+    expect(resolveTabbableMenuId([], "file", "view")).toBeNull();
+    expect(
+      resolveTabbableMenuId(
+        [{ id: "only", label: "無効", disabled: true, items: [] }],
+        "only",
+        "only",
+      ),
+    ).toBeNull();
+  });
+
+  test("isInsideMenuRoot が指定インスタンスのメニューバー境界を厳密判定する", () => {
+    const globalObj = globalThis as {
+      Node?: typeof Node;
+      Element?: typeof Element;
+    };
+    const originalNode = globalObj.Node;
+    const originalElement = globalObj.Element;
+
+    class FakeNode {}
+    class FakeElement extends FakeNode {
+      closest(selector: string): Element | null {
+        return selector === "[data-ank-titlebar-menu-root]"
+          ? (this as unknown as Element)
+          : null;
+      }
+    }
+
+    globalObj.Node = FakeNode as unknown as typeof Node;
+    globalObj.Element = FakeElement as unknown as typeof Element;
+    try {
+      const ownItem = new FakeElement();
+      const otherBarItem = new FakeElement();
+      const ownMenuRoot = {
+        contains(target: unknown): boolean {
+          return target === ownItem;
+        },
+      } as unknown as Element;
+
+      expect(
+        isInsideMenuRoot(ownItem as unknown as EventTarget, ownMenuRoot),
+      ).toBe(true);
+      expect(
+        isInsideMenuRoot(otherBarItem as unknown as EventTarget, ownMenuRoot),
+      ).toBe(false);
+      expect(isInsideMenuRoot(null, ownMenuRoot)).toBe(false);
+      expect(isInsideMenuRoot(otherBarItem as unknown as EventTarget)).toBe(
+        true,
+      );
+    } finally {
+      if (originalNode === undefined) {
+        delete globalObj.Node;
+      } else {
+        globalObj.Node = originalNode;
+      }
+      if (originalElement === undefined) {
+        delete globalObj.Element;
+      } else {
+        globalObj.Element = originalElement;
+      }
+    }
+  });
+
+  test("TitlebarState のメニュー排他切替と各操作時の自動閉鎖", async () => {
+    const { TitlebarState } =
+      await import("../src/states/titlebarState.svelte.ts");
+    const state = new TitlebarState();
+
+    // 未展開時はホバーしても開かない
+    state.hoverMenu("file");
+    expect(state.openMenuId).toBeNull();
+
+    // クリック展開と同一メニュー再クリック閉鎖
+    state.toggleMenu("file");
+    expect(state.openMenuId).toBe("file");
+
+    // 展開中のホバーで単一メニューへ排他的に切り替わる
+    state.hoverMenu("view");
+    expect(state.openMenuId).toBe("view");
+    state.hoverMenu("view");
+    expect(state.openMenuId).toBe("view");
+
+    // 同一メニュートグルで閉じる
+    state.toggleMenu("view");
+    expect(state.openMenuId).toBeNull();
+
+    // 明示展開からの各操作で確実に閉じる
+    state.openMenu("help");
+    expect(state.openMenuId).toBe("help");
+    state.closeMenu();
+    expect(state.openMenuId).toBeNull();
+
+    const globalObj = globalThis as { Element?: typeof Element };
+    const originalElement = globalObj.Element;
+    globalObj.Element = class FakeElement {} as unknown as typeof Element;
+    try {
+      state.openMenu("file");
+      state.startDrag({
+        button: 0,
+        detail: 1,
+        target: null,
+      } as unknown as MouseEvent);
+      expect(state.openMenuId).toBeNull();
+    } finally {
+      if (originalElement === undefined) {
+        delete globalObj.Element;
+      } else {
+        globalObj.Element = originalElement;
+      }
+    }
+
+    state.openMenu("file");
+    state.minimize();
+    expect(state.openMenuId).toBeNull();
+
+    state.openMenu("file");
+    state.close();
+    expect(state.openMenuId).toBeNull();
   });
 });

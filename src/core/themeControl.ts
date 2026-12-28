@@ -1,4 +1,5 @@
-/** カラーモード（light / dark / auto）の保存・OS 追従・BeerCSS クラス適用コントローラ */
+/** カラーモード（light / dark / system）の保存・OS 追従・BeerCSS クラス適用コントローラ */
+import { readStorageString, writeStorageString } from "./storage.ts";
 import type { ResolvedColorMode, ThemeMode } from "./types.ts";
 
 /** ThemeController の既定 localStorage キー */
@@ -166,19 +167,15 @@ export class ThemeController {
     return resolveColorMode(this.currentMode, readSystemPrefersDark());
   }
 
-  /** LocalStorage から設定を復元して DOM へ適用する */
+  /** LocalStorage から設定を復元して DOM へ適用する（旧 `"auto"` 保存値も `"system"` として移行復元） */
   restore(): ThemeMode {
-    try {
-      const saved =
-        typeof localStorage !== "undefined"
-          ? localStorage.getItem(this.storageKey)
-          : null;
-      if (isValidThemeMode(saved)) {
-        this.currentMode =
-          !this.allowSystem && saved === "system" ? this.defaultMode : saved;
-      }
-    } catch {
-      // ストレージ利用不可時は既定値を使用
+    const saved = readStorageString(this.storageKey);
+    if (isValidThemeMode(saved) || saved === "auto") {
+      const normalized = normalizeThemeMode(saved, this.defaultMode);
+      this.currentMode =
+        !this.allowSystem && normalized === "system"
+          ? this.defaultMode
+          : normalized;
     }
     applyBeerCssColorMode(this.resolved);
     return this.currentMode;
@@ -191,13 +188,7 @@ export class ThemeController {
     this.currentMode = normalized;
     const nextResolved = this.resolved;
     applyBeerCssColorMode(nextResolved);
-    try {
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem(this.storageKey, normalized);
-      }
-    } catch {
-      // ストレージ書き込み不可時は無視
-    }
+    writeStorageString(this.storageKey, normalized);
     return nextResolved;
   }
 

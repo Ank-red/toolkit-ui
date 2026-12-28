@@ -1,0 +1,16 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+doc-valid-idents = [
+  "BeerCSS",
+  "GitHub",
+  "JavaScript",
+  "NSIS",
+  "PWA",
+  "SemVer",
+  "Svelte",
+  "Tauri",
+  "TypeScript",
+  "WebView",
+  "WebView2",
+  "..",
+]

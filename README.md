@@ -8,7 +8,8 @@ Tauri v2 デスクトップアプリ、PWA（Window Controls Overlay）、通常
   - **通常ブラウザ**: 既定（`visibility: "auto"`）では自動で非表示（高さ `0px`）になり、必要に応じて `visibility: "always"` で常時アプリバーとして利用できます。
   - **フロー配置対応**: `position: "static"` または `"flow"` を指定するとドキュメントフロー上端へフル幅配置でき、共通レイアウトシェルと組み合わせてスクロールバーのタイトルバーめり込みを防げます。
 - **共通レイアウト・最スリムスクロールバー（`@ankred/toolkit-ui/styles.css`）**: `.ank-app-shell` / `.ank-app-scroll` によるルートスクロール抑止と、全スクロール領域向けの控えめで細いスクロールバーを提供します。
-- **単一 DOM レスポンシブ共通設定ダイアログ（`SettingsDialog` / `SettingsAboutPanel`）**: PC 広幅では 2 ペイン同時表示、モバイル狭幅（`760px` 未満）ではカテゴリ一覧 ↔ 詳細画面の 1 画面遷移を同一 DOM 構造で実現する設定ダイアログと、「ソフトウェア情報」共通パネルを提供します。
+- **単一 DOM レスポンシブ共通設定ダイアログ・更新パネル・ドロップダウン（`SettingsDialog` / `SettingsAboutPanel` / `SettingsUpdatePanel` / `FieldDropdown`）**: PC 広幅では 2 ペイン同時表示、モバイル狭幅（`760px` 未満）ではカテゴリ一覧 ↔ 詳細画面の 1 画面遷移を同一 DOM 構造で実現する設定ダイアログ、3 チャンネル（安定版・プレリリース版・LTS 版）対応の更新パネル、およびモーダル内クリップを回避するポータル型ドロップダウンを提供します。
+- **Tauri v2 自動更新フロントエンド＆Rust ハイブリッド基盤（`@ankred/toolkit-ui/updater` + Rust `toolkit-ui::updater`）**: 世代競合排除・同一メジャー優先／大型更新分離・LTS EOL 検知コントローラと、Rust 側の URL 検証・期待バージョン照合・minisign 公開鍵選択・排他ロック・進捗追跡器を一体で提供します。
 
 ---
 
@@ -115,16 +116,19 @@ Svelte 5 アプリでは `@ankred/toolkit-ui/svelte` から `BarTitle` をイン
 
 ## サブパス一覧
 
-| サブパス                        | 内容                                                                                 |
-| :------------------------------ | :----------------------------------------------------------------------------------- |
-| `@ankred/toolkit-ui`            | `mountTitlebar`、ランタイム判定、テーマ制御、レイアウト補助、設定補助、型定義        |
-| `@ankred/toolkit-ui/titlebar`   | タイトルバー関連の TS API および型定義                                               |
-| `@ankred/toolkit-ui/svelte`     | `BarTitle`、`SettingsDialog`、`SettingsAboutPanel`、`TitlebarState`                  |
-| `@ankred/toolkit-ui/tauri`      | `createTauriWindowAdapter`（`@tauri-apps/api/window` 依存を隔離）                    |
-| `@ankred/toolkit-ui/theme`      | BeerCSS v5 テーマ制御（`ThemeController` ほか）                                      |
-| `@ankred/toolkit-ui/changelog`  | 変更履歴コミットのカテゴリ分類・グルーピング補助                                     |
-| `@ankred/toolkit-ui/types`      | 型定義のみ                                                                           |
-| `@ankred/toolkit-ui/styles.css` | 共通レイアウトシェル（`.ank-app-shell` / `.ank-app-scroll`）・最スリムスクロールバー |
+| サブパス / クレート             | 内容                                                                                                        |
+| :------------------------------ | :---------------------------------------------------------------------------------------------------------- |
+| `@ankred/toolkit-ui`            | `mountTitlebar`、ランタイム判定、テーマ制御、ストレージ補助、`runViewTransition`、レイアウト補助、型定義    |
+| `@ankred/toolkit-ui/titlebar`   | タイトルバー関連の TS API・ショートカット照合および型定義                                                   |
+| `@ankred/toolkit-ui/svelte`     | `BarTitle`、`FieldDropdown`、`SettingsDialog`、`SettingsAboutPanel`、`SettingsUpdatePanel`、`TitlebarState` |
+| `@ankred/toolkit-ui/tauri`      | `createTauriWindowAdapter`（`@tauri-apps/api/window` 依存を隔離）                                           |
+| `@ankred/toolkit-ui/theme`      | BeerCSS v5 テーマ制御（`ThemeController` ほか）                                                             |
+| `@ankred/toolkit-ui/updater`    | 3 チャンネル対応ヘッドレス自動更新コントローラ・SemVer 選定・LTS EOL 検知                                   |
+| `@ankred/toolkit-ui/vite`       | BeerCSS 未使用アイコンフォント・外部 CDN フォールバック除去 Vite プラグイン                                 |
+| `@ankred/toolkit-ui/changelog`  | 変更履歴コミットのカテゴリ分類・グルーピング補助                                                            |
+| `@ankred/toolkit-ui/types`      | 型定義のみ                                                                                                  |
+| `@ankred/toolkit-ui/styles.css` | 共通レイアウトシェル（`.ank-app-shell` / `.ank-app-scroll`）・Z レイヤートークン・最スリムスクロールバー    |
+| Rust `toolkit_ui::updater`      | Tauri v2 自動更新 URL 検証・バージョン照合・minisign 鍵選択・進捗追跡・Windows パッシブ引数判定             |
 
 ---
 

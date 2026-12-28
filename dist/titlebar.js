@@ -11,6 +11,7 @@ export {
   computeTitlebarCssHeight,
   DEFAULT_TITLEBAR_HEIGHT,
   formatVersionLabel,
+  isFlowTitlebarPosition,
   isValidCssVarName,
   resetTitlebarRootCssVars,
   resolveToneChipClass,
@@ -19,3 +20,7 @@ export {
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
 } from "./core/titlebarLayout.js";
+export {
+  findMatchingMenuShortcutItem,
+  matchesMenuShortcut,
+} from "./core/titlebarMenu.js";

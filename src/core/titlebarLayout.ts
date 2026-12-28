@@ -73,15 +73,19 @@ export function computeTitlebarCssHeight(params: {
   return baseHeight;
 }
 
-/** バージョン表記を "vX.Y.Z" 形式へ正規化する（空文字列の場合は空文字のまま返す） */
+/** バージョン表記を正規化する（数値始まりの SemVer のみ `v` を補い、非数値ラベルはそのまま保持する） */
 export function formatVersionLabel(version?: string): string {
   const trimmed = version?.trim() ?? "";
   if (!trimmed) {
     return "";
   }
-  return trimmed.startsWith("v") || trimmed.startsWith("V")
-    ? trimmed
-    : `v${trimmed}`;
+  if (/^[vV]\d/.test(trimmed)) {
+    return `v${trimmed.slice(1)}`;
+  }
+  if (/^\d/.test(trimmed)) {
+    return `v${trimmed}`;
+  }
+  return trimmed;
 }
 
 /** トーン種別を BeerCSS v5 標準クラス文字列へ変換する */

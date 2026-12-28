@@ -1,11 +1,19 @@
 /** 公開 Svelte 5 コンポーネント Props 型の単一正本定義 */
 import type { Snippet } from "svelte";
 import type {
+  FieldDropdownOption,
+  FieldDropdownValue,
   SettingsCategoryItem,
   SettingsChangelogRelease,
   SettingsLicenseItem,
   TitlebarOptions,
 } from "./types.js";
+import type {
+  AvailableUpdateCandidate,
+  UpdateChannel,
+  UpdateChannelOption,
+  UpdateScope,
+} from "./updater.js";
 /** BarTitle コンポーネントが受け取る Props */
 export interface BarTitleProps extends TitlebarOptions {
   /** 左側領域の先頭に追加する任意スニペット */
@@ -66,4 +74,58 @@ export interface SettingsAboutPanelProps {
   readonly includeDevCommits?: boolean;
   /** アップデート状態・更新ボタン領域を描画する任意スニペット */
   readonly updateSection?: Snippet;
+}
+/** FieldDropdown コンポーネントが受け取る Props */
+export interface FieldDropdownProps {
+  /** 現在選択されている値（双方向バインド対応） */
+  value: FieldDropdownValue;
+  /** 選択肢定義配列 */
+  readonly options: readonly FieldDropdownOption[];
+  /** 上部に表示するフィールドラベル（省略可） */
+  readonly label?: string;
+  /** アクセシビリティ用ラベル（`label` 未指定時に推奨） */
+  readonly ariaLabel?: string;
+  /** 操作を無効化するか（既定: `false`） */
+  readonly disabled?: boolean;
+  /** 親コンテナ幅いっぱいに広げるか（既定: `false`） */
+  readonly full?: boolean;
+  /** 値変更時に呼ばれるコールバック */
+  readonly onchange?: (value: FieldDropdownValue) => void;
+}
+/** SettingsUpdatePanel コンポーネントが受け取る Props */
+export interface SettingsUpdatePanelProps {
+  /** 現在のアプリバージョン文字列 */
+  readonly currentVersion: string;
+  /** 現在選択中の更新チャンネル */
+  readonly channel: UpdateChannel;
+  /** 表示するチャンネル選択肢一覧（既定: 3 チャンネル `UPDATE_CHANNEL_OPTIONS`） */
+  readonly channels?: readonly UpdateChannelOption[];
+  /** デスクトップ自動更新が利用可能な実行環境か（既定: `true`） */
+  readonly isDesktop?: boolean;
+  /** 更新確認通信を実行中か（既定: `false`） */
+  readonly isChecking?: boolean;
+  /** ダウンロード・適用を実行中か（既定: `false`） */
+  readonly isUpdating?: boolean;
+  /** ダウンロード進捗率（0〜100、既定: `0`） */
+  readonly progressPercent?: number;
+  /** ダウンロード容量詳細ラベル（例: `"4.2 MB / 10.5 MB"`、省略可） */
+  readonly progressDetail?: string;
+  /** 同一メジャーバージョンの利用可能更新候補 */
+  readonly availableUpdate?: AvailableUpdateCandidate | null;
+  /** 次期メジャー（大型）の利用可能更新候補 */
+  readonly availableMajorUpdate?: AvailableUpdateCandidate | null;
+  /** LTS サポート終了（EOL）警告を表示するか（既定: `false`） */
+  readonly isLtsEol?: boolean;
+  /** エラーメッセージ（空でない場合にエラー枠を表示） */
+  readonly errorMessage?: string;
+  /** 確認完了等の案内メッセージ */
+  readonly statusMessage?: string;
+  /** `isDesktop: false` 時に表示する案内文 */
+  readonly unsupportedMessage?: string;
+  /** 更新チャンネル切替コールバック */
+  readonly onChannelChange?: (channel: UpdateChannel) => void;
+  /** 更新確認ボタン押下コールバック */
+  readonly onCheck?: () => void;
+  /** 更新適用ボタン押下コールバック */
+  readonly onInstall?: (scope: UpdateScope) => void;
 }

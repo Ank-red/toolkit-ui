@@ -32,7 +32,7 @@ export interface TitlebarMenuItem {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
-  /** メニュー右側に表示するショートカット表記ラベル（実際のキーバインド購読は利用側アプリで行う） */
+  /** メニュー右側に表示するショートカット表記ラベル（`enableShortcuts: true` 時は自動購読にも対応） */
   readonly shortcut?: string;
   readonly badge?: string;
   readonly selected?: boolean;
@@ -118,6 +118,11 @@ export interface TitlebarOptions {
   readonly surfaceClass?: string;
   /** 左側ドロップダウンメニュー配列 */
   readonly menus?: readonly TitlebarMenu[];
+  /**
+   * メニュー項目の `shortcut`（例: `"Ctrl+S"`, `"Ctrl+,"`）をグローバルキー操作として自動購読するか（既定:
+   * `false`）
+   */
+  readonly enableShortcuts?: boolean;
   /** タイトル横に表示する汎用ステータスバッジ配列 */
   readonly badges?: readonly TitlebarBadge[];
   /** 右側に表示する汎用アクションボタン配列 */
@@ -211,4 +216,17 @@ export interface SettingsChangelogRelease<
   readonly date?: string;
   /** 該当リリースのコミット一覧 */
   readonly commits: readonly T[];
+}
+/** `FieldDropdown` で選択可能なプリミティブ値型 */
+export type FieldDropdownValue = string | number;
+/** `FieldDropdown` の選択肢項目定義 */
+export interface FieldDropdownOption<
+  T extends FieldDropdownValue = FieldDropdownValue,
+> {
+  /** 選択時にバインドされる値 */
+  readonly value: T;
+  /** 表示ラベル文字列 */
+  readonly label: string;
+  /** 個別に選択不可とする場合は `true` */
+  readonly disabled?: boolean;
 }

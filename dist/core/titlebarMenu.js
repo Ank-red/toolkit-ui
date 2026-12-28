@@ -1,3 +1,4 @@
+import { isEditableTarget } from "./domInput.js";
 const MENU_ROOT_SELECTOR = "[data-ank-titlebar-menu-root]";
 const MENU_TRIGGER_SELECTOR = "[data-ank-menu-trigger]";
 const MENU_DROPDOWN_SELECTOR = "[data-ank-menu-dropdown]";
@@ -120,4 +121,78 @@ export function resolveDropdownKeyAction(key, activeIndex, itemCount) {
     default:
       return null;
   }
+}
+function normalizeShortcutKeyToken(rawKey) {
+  const lower = rawKey.trim().toLowerCase();
+  if (lower === "esc") return "escape";
+  if (lower === "space" || lower === "spacebar") return " ";
+  if (lower === "del") return "delete";
+  if (lower === "plus") return "+";
+  return lower;
+}
+const PRIMARY_MOD_TOKENS = new Set([
+  "ctrl",
+  "control",
+  "cmd",
+  "command",
+  "meta",
+  "mod",
+]);
+function parseShortcutSpec(shortcut) {
+  const tokens = shortcut
+    .trim()
+    .split("+")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  if (tokens.length === 0) return null;
+  let primaryMod = false;
+  let alt = false;
+  let shift = false;
+  let key = "";
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (PRIMARY_MOD_TOKENS.has(lower)) {
+      primaryMod = true;
+    } else if (lower === "alt" || lower === "option") {
+      alt = true;
+    } else if (lower === "shift") {
+      shift = true;
+    } else {
+      key = normalizeShortcutKeyToken(token);
+    }
+  }
+  return key ? { primaryMod, alt, shift, key } : null;
+}
+export function matchesMenuShortcut(event, shortcut) {
+  if (event.isComposing || event.repeat) return false;
+  const spec = parseShortcutSpec(shortcut);
+  if (!spec) return false;
+  const hasPrimaryMod = Boolean(event.ctrlKey || event.metaKey);
+  if (
+    hasPrimaryMod !== spec.primaryMod ||
+    Boolean(event.altKey) !== spec.alt ||
+    Boolean(event.shiftKey) !== spec.shift
+  ) {
+    return false;
+  }
+  if (!spec.primaryMod && !spec.alt && isEditableTarget(event.target ?? null)) {
+    return false;
+  }
+  const actualKey =
+    event.key === " " ? " " : normalizeShortcutKeyToken(event.key);
+  return actualKey === spec.key;
+}
+export function findMatchingMenuShortcutItem(menus, event) {
+  for (const menu of menus) {
+    if (menu.disabled) continue;
+    for (const entry of menu.items) {
+      if (isMenuSeparator(entry) || entry.disabled || !entry.shortcut) {
+        continue;
+      }
+      if (entry.onSelect && matchesMenuShortcut(event, entry.shortcut)) {
+        return entry;
+      }
+    }
+  }
+  return null;
 }

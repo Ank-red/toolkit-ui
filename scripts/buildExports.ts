@@ -7,6 +7,7 @@
  */
 
 import path from "node:path";
+import { verifyDistExportsSync } from "@ankred/toolkit-dev/packageVerify";
 import type {
   BuildSvelteExportsOptions,
   SvelteComponentExportSpec,
@@ -25,6 +26,12 @@ const SVELTE_COMPONENT_SPECS: readonly SvelteComponentExportSpec[] = [
       "Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー",
   },
   {
+    name: "FieldDropdown",
+    propsName: "FieldDropdownProps",
+    description:
+      "ダイアログ内クリップを回避するポータル対応の BeerCSS v5 カスタムドロップダウン",
+  },
+  {
     name: "SettingsDialog",
     propsName: "SettingsDialogProps",
     description:
@@ -36,12 +43,19 @@ const SVELTE_COMPONENT_SPECS: readonly SvelteComponentExportSpec[] = [
     description:
       "アプリ名・バージョン・ライセンス・変更履歴を表示する共通ソフトウェア情報パネル",
   },
+  {
+    name: "SettingsUpdatePanel",
+    propsName: "SettingsUpdatePanelProps",
+    description:
+      "安定版・プレリリース版・LTS 版の 3 チャンネルに対応した共通ソフトウェア更新パネル",
+  },
 ];
 
-const SVELTE_ENTRY_EXTRA_DTS = `export {
-  runViewTransition,
-  type RunViewTransitionOptions,
-} from "./core/viewTransition.js";
+const SVELTE_ENTRY_EXTRA_DTS = `export type { RunViewTransitionOptions } from "./core/viewTransition.js";
+export declare function runViewTransition(
+  update: () => void,
+  options?: RunViewTransitionOptions,
+): void;
 export {
   TitlebarState,
   type TitlebarMountOptions,
@@ -49,6 +63,8 @@ export {
 } from "./states/titlebarState.svelte.js";
 export type {
   CaptionControlsVisibility,
+  FieldDropdownOption,
+  FieldDropdownValue,
   ResolvedColorMode,
   RuntimePlatform,
   SettingsCategoryItem,
@@ -94,11 +110,26 @@ export async function buildToolkitUiExports(
 
 if (import.meta.main) {
   try {
-    const outputs = await buildToolkitUiExports();
-    const count = Object.keys(outputs).length;
-    console.log(
-      `✅ 公開用パッケージ成果物を生成しました (dist/: ${count} ファイル)`,
-    );
+    const rootDir = path.resolve(import.meta.dir, "..");
+    if (Bun.argv.slice(2).includes("--check")) {
+      const expectedFiles = await buildToolkitUiExports(rootDir, {
+        write: false,
+        format: true,
+      });
+      const verified = verifyDistExportsSync({
+        rootDir,
+        expectedFiles,
+      });
+      console.log(
+        `✅ 公開用パッケージ成果物の同期確認 OK (dist/: ${verified.files.length} ファイル)`,
+      );
+    } else {
+      const outputs = await buildToolkitUiExports(rootDir);
+      const count = Object.keys(outputs).length;
+      console.log(
+        `✅ 公開用パッケージ成果物を生成しました (dist/: ${count} ファイル)`,
+      );
+    }
   } catch (err) {
     console.error(
       `[build:exports][エラー] ${err instanceof Error ? err.message : String(err)}`,

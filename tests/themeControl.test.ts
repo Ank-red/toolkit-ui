@@ -1,4 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { installMockLocalStorage } from "@ankred/toolkit-dev/testing";
+import {
+  readStorageJson,
+  removeStorageItem,
+  writeStorageJson,
+} from "../src/core/storage.ts";
 import {
   getNextThemeMode,
   getThemeModeIcon,
@@ -70,5 +76,33 @@ describe("themeControl", () => {
 
     const cleanup = controller.observeSystemTheme();
     cleanup();
+  });
+
+  test("ThemeController.restore が旧 auto 保存値を system へ復元し、readStorageJson が汚染キーを遮断する", () => {
+    const mock = installMockLocalStorage({
+      ankred_toolkit_ui_theme_mode: "auto",
+      poisoned_json: '{"__proto__":{"polluted":true},"ok":1}',
+    });
+    try {
+      const controller = new ThemeController({ defaultMode: "dark" });
+      expect(controller.restore()).toBe("system");
+
+      expect(readStorageJson("poisoned_json", { ok: 0 })).toEqual({ ok: 0 });
+      writeStorageJson("valid_json", { count: 3 });
+      expect(
+        readStorageJson(
+          "valid_json",
+          { count: 0 },
+          (v): v is { count: number } =>
+            typeof v === "object" &&
+            v !== null &&
+            typeof (v as { count?: unknown }).count === "number",
+        ),
+      ).toEqual({ count: 3 });
+      removeStorageItem("valid_json");
+      expect(readStorageJson("valid_json", { count: 0 })).toEqual({ count: 0 });
+    } finally {
+      mock.restore();
+    }
   });
 });

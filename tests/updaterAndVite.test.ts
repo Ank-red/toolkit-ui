@@ -5,7 +5,9 @@ import { isEditableTarget } from "../src/core/domInput.ts";
 import {
   createUpdateController,
   formatByteSize,
+  isValidUpdateChannel,
   selectUpdateEndpointsFromReleases,
+  UPDATE_CHANNEL_OPTIONS,
 } from "../src/core/updater.ts";
 import {
   beerCssFontSanitizerPlugin,
@@ -197,5 +199,47 @@ describe("toolkit-ui DOM入力判定・フォントサニタイザ・自動更�
       selectUpdateEndpointsFromReleases([], "stable", "1.0.0")
         .hasAnyChannelRelease,
     ).toBe(false);
+
+    // 3 チャンネル（stable / pre-release / lts）と LTS EOL 検知（N+2 安定版存在時）
+    expect(UPDATE_CHANNEL_OPTIONS.map((c) => c.value)).toEqual([
+      "stable",
+      "pre-release",
+      "lts",
+    ]);
+    expect(isValidUpdateChannel("lts")).toBe(true);
+
+    const ltsSelected = selectUpdateEndpointsFromReleases(
+      [
+        {
+          tag_name: "v3.0.0",
+          draft: false,
+          prerelease: false,
+          assets: [
+            {
+              name: "latest.json",
+              browser_download_url:
+                "https://github.com/Ank-red/demo/releases/download/v3.0.0/latest.json",
+            },
+          ],
+        },
+        {
+          tag_name: "v1.4.2",
+          draft: false,
+          prerelease: false,
+          assets: [
+            {
+              name: "latest.json",
+              browser_download_url:
+                "https://github.com/Ank-red/demo/releases/download/v1.4.2/latest.json",
+            },
+          ],
+        },
+      ],
+      "lts",
+      "1.4.0",
+    );
+    expect(ltsSelected.sameMajorTag).toBe("v1.4.2");
+    expect(ltsSelected.majorUpgradeTag).toBe("v3.0.0");
+    expect(ltsSelected.isLtsEol).toBe(true);
   });
 });

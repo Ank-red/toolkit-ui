@@ -25,8 +25,11 @@ export {
 } from "./core/runtimeEnv.ts";
 export {
   readStorageBoolean,
+  readStorageJson,
   readStorageString,
+  removeStorageItem,
   writeStorageBoolean,
+  writeStorageJson,
   writeStorageString,
 } from "./core/storage.ts";
 export {
@@ -61,8 +64,19 @@ export {
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
 } from "./core/titlebarLayout.ts";
+export {
+  findMatchingMenuShortcutItem,
+  matchesMenuShortcut,
+  type ShortcutKeyEventLike,
+} from "./core/titlebarMenu.ts";
+export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.ts";
 export type {
   CaptionControlsVisibility,
+  FieldDropdownOption,
+  FieldDropdownValue,
   MountedTitlebar,
   MountTitlebarOptions,
   ResolvedColorMode,

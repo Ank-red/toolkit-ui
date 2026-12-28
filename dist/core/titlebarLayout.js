@@ -43,9 +43,13 @@ export function formatVersionLabel(version) {
   if (!trimmed) {
     return "";
   }
-  return trimmed.startsWith("v") || trimmed.startsWith("V")
-    ? trimmed
-    : `v${trimmed}`;
+  if (/^[vV]\d/.test(trimmed)) {
+    return `v${trimmed.slice(1)}`;
+  }
+  if (/^\d/.test(trimmed)) {
+    return `v${trimmed}`;
+  }
+  return trimmed;
 }
 export function resolveToneChipClass(tone = "neutral") {
   switch (tone) {

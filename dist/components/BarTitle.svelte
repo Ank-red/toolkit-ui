@@ -13,6 +13,7 @@
     shouldShowCaptionButtons,
   } from "../core/titlebarLayout.js";
   import {
+    findMatchingMenuShortcutItem,
     findMenuElements,
     findMenuTrigger,
     isMenuSeparator,
@@ -35,6 +36,7 @@
     height = DEFAULT_TITLEBAR_HEIGHT,
     surfaceClass = "surface-container-low",
     menus = [],
+    enableShortcuts = false,
     badges = [],
     actions = [],
     showThemeToggle = false,
@@ -155,6 +157,22 @@
     titlebarState.closeMenu();
     action?.();
   }
+  function handleGlobalShortcutKeyDown(event) {
+    if (
+      !enableShortcuts ||
+      !isVisible ||
+      menus.length === 0 ||
+      event.defaultPrevented
+    ) {
+      return;
+    }
+    const matched = findMatchingMenuShortcutItem(menus, event);
+    if (!matched) {
+      return;
+    }
+    event.preventDefault();
+    handleMenuItemSelect(matched.onSelect);
+  }
   function handleThemeClick() {
     titlebarState.closeMenu();
     if (onToggleTheme) {
@@ -239,6 +257,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={handleGlobalShortcutKeyDown} />
 
 {#if isVisible}
   <header
@@ -563,7 +583,7 @@
 
 <style>
   .ank-titlebar {
-    z-index: 1000;
+    z-index: var(--ank-z-header, 50);
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -681,7 +701,7 @@
     inset-block-end: auto;
     inset-inline-start: 0;
     inset-inline-end: auto;
-    z-index: 1100;
+    z-index: calc(var(--ank-z-header, 50) + 5);
     visibility: hidden;
     min-inline-size: 13.5rem;
     max-inline-size: calc(100vw - 1rem);

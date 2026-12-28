@@ -31,7 +31,7 @@ export declare function computeTitlebarCssHeight(params: {
   readonly isWcoActive: boolean;
   readonly height?: string;
 }): string;
-/** バージョン表記を "vX.Y.Z" 形式へ正規化する（空文字列の場合は空文字のまま返す） */
+/** バージョン表記を正規化する（数値始まりの SemVer のみ `v` を補い、非数値ラベルはそのまま保持する） */
 export declare function formatVersionLabel(version?: string): string;
 /** トーン種別を BeerCSS v5 標準クラス文字列へ変換する */
 export declare function resolveToneChipClass(tone?: TitlebarTone): string;

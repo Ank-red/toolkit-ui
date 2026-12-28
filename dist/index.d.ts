@@ -25,8 +25,11 @@ export {
 } from "./core/runtimeEnv.js";
 export {
   readStorageBoolean,
+  readStorageJson,
   readStorageString,
+  removeStorageItem,
   writeStorageBoolean,
+  writeStorageJson,
   writeStorageString,
 } from "./core/storage.js";
 export {
@@ -61,8 +64,19 @@ export {
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
 } from "./core/titlebarLayout.js";
+export {
+  findMatchingMenuShortcutItem,
+  matchesMenuShortcut,
+  type ShortcutKeyEventLike,
+} from "./core/titlebarMenu.js";
+export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.js";
 export type {
   CaptionControlsVisibility,
+  FieldDropdownOption,
+  FieldDropdownValue,
   MountedTitlebar,
   MountTitlebarOptions,
   ResolvedColorMode,

@@ -1,4 +1,3 @@
-/** カラーモード（light / dark / auto）の保存・OS 追従・BeerCSS クラス適用コントローラ */
 import type { ResolvedColorMode, ThemeMode } from "./types.js";
 /** ThemeController の既定 localStorage キー */
 export declare const DEFAULT_THEME_STORAGE_KEY = "ankred_toolkit_ui_theme_mode";
@@ -68,7 +67,7 @@ export declare class ThemeController {
   get mode(): ThemeMode;
   /** 実効カラーモード（light / dark） */
   get resolved(): ResolvedColorMode;
-  /** LocalStorage から設定を復元して DOM へ適用する */
+  /** LocalStorage から設定を復元して DOM へ適用する（旧 `"auto"` 保存値も `"system"` として移行復元） */
   restore(): ThemeMode;
   /** テーマモードを変更し、永続化と DOM 反映を行う */
   setMode(mode: ThemeMode): ResolvedColorMode;

@@ -11,6 +11,7 @@ export {
   computeTitlebarCssHeight,
   DEFAULT_TITLEBAR_HEIGHT,
   formatVersionLabel,
+  isFlowTitlebarPosition,
   isValidCssVarName,
   resetTitlebarRootCssVars,
   resolveToneChipClass,
@@ -19,6 +20,11 @@ export {
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
 } from "./core/titlebarLayout.ts";
+export {
+  findMatchingMenuShortcutItem,
+  matchesMenuShortcut,
+  type ShortcutKeyEventLike,
+} from "./core/titlebarMenu.ts";
 export type {
   CaptionControlsVisibility,
   MountedTitlebar,

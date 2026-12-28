@@ -14,10 +14,9 @@ export interface BeerCssFontSanitizerPlugin {
 /**
  * BeerCSS CSS 文字列から未使用の `@font-face` と CDN フォールバック URL を取り除く
  *
- * `Material Symbols Outlined` のローカル `url(material-symbols-outlined.woff2)` は保持する。
+ * `Material Symbols Outlined` のローカル `url(material-symbols-outlined.woff2)`
+ * は保持する。
  */
 export declare function sanitizeBeerCssFonts(css: string): string;
-/**
- * `beercss/dist/cdn/beer(.min).css` に対して事前フォント整理を適用する Vite プラグイン
- */
+/** `beercss/dist/cdn/beer(.min).css` に対して事前フォント整理を適用する Vite プラグイン */
 export declare function beerCssFontSanitizerPlugin(): BeerCssFontSanitizerPlugin;

@@ -1,6 +1,4 @@
-/**
- * カスタムタイトルバーのリアクティブ状態管理（Svelte 5 Runes）
- */
+/** カスタムタイトルバーのリアクティブ状態管理（Svelte 5 Runes） */
 import {
   isTauriRuntime,
   isWindowControlsOverlayActive,
@@ -45,9 +43,7 @@ function isDragExcludedTarget(target: EventTarget | null): boolean {
   );
 }
 
-/**
- * 汎用アプリタイトルバーの実行環境・ウィンドウ状態・メニュー開閉・内蔵テーマを管理する Runes 状態クラス
- */
+/** 汎用アプリタイトルバーの実行環境・ウィンドウ状態・メニュー開閉・内蔵テーマを管理する Runes 状態クラス */
 export class TitlebarState {
   /** Tauri デスクトップランタイム上で動作しているかどうか */
   isTauri = $state<boolean>(false);
@@ -87,6 +83,7 @@ export class TitlebarState {
 
   /**
    * このタイトルバーインスタンスが管理するメニューバー要素を登録する
+   *
    * @param element メニューバーコンテナ要素（解除時は null）
    */
   setMenuRoot(element: HTMLElement | null): void {
@@ -95,6 +92,7 @@ export class TitlebarState {
 
   /**
    * 環境判定・WCO 監視・ウィンドウ最大化追従・外クリック／Escape／フォーカス外れ監視を開始する
+   *
    * @param options マウント時の内蔵テーマ設定
    * @returns アンマウント時に呼ぶクリーンアップ関数
    */
@@ -183,9 +181,7 @@ export class TitlebarState {
     };
   }
 
-  /**
-   * 現在の `windowAdapter` に合わせて最大化状態同期とリサイズ監視を再購読する
-   */
+  /** 現在の `windowAdapter` に合わせて最大化状態同期とリサイズ監視を再購読する */
   syncWindowAdapter(): void {
     if (!this.mounted) {
       return;
@@ -243,23 +239,17 @@ export class TitlebarState {
     this.openMenuId = null;
   }
 
-  /**
-   * 指定 ID のメニューを開く
-   */
+  /** 指定 ID のメニューを開く */
   openMenu(menuId: string): void {
     this.openMenuId = menuId;
   }
 
-  /**
-   * 指定 ID のメニュー開閉をトグルする
-   */
+  /** 指定 ID のメニュー開閉をトグルする */
   toggleMenu(menuId: string): void {
     this.openMenuId = this.openMenuId === menuId ? null : menuId;
   }
 
-  /**
-   * 既にいずれかのメニューが開いている場合、ホバー先メニューへ切り替える
-   */
+  /** 既にいずれかのメニューが開いている場合、ホバー先メニューへ切り替える */
   hoverMenu(menuId: string): void {
     if (this.openMenuId !== null && this.openMenuId !== menuId) {
       this.openMenuId = menuId;
@@ -272,16 +262,12 @@ export class TitlebarState {
     }
   }
 
-  /**
-   * 開いているドロップダウンメニューを閉じる
-   */
+  /** 開いているドロップダウンメニューを閉じる */
   closeMenu(): void {
     this.openMenuId = null;
   }
 
-  /**
-   * タイトルバー左クリック単発ドラッグによるウィンドウ移動を開始する
-   */
+  /** タイトルバー左クリック単発ドラッグによるウィンドウ移動を開始する */
   startDrag(event: MouseEvent): void {
     if (event.button !== 0 || event.detail !== 1) {
       return;
@@ -297,9 +283,7 @@ export class TitlebarState {
     void adapter.startDragging().catch(() => {});
   }
 
-  /**
-   * ウィンドウを最小化する
-   */
+  /** ウィンドウを最小化する */
   minimize(): void {
     this.openMenuId = null;
     const adapter = this.getWindowAdapter();
@@ -309,9 +293,7 @@ export class TitlebarState {
     void adapter.minimize().catch(() => {});
   }
 
-  /**
-   * ウィンドウの最大化と元に戻すを切り替える
-   */
+  /** ウィンドウの最大化と元に戻すを切り替える */
   toggleMaximize(event?: MouseEvent): void {
     if (event && isDragExcludedTarget(event.target)) {
       return;
@@ -330,9 +312,7 @@ export class TitlebarState {
       .catch(() => {});
   }
 
-  /**
-   * ウィンドウを閉じる
-   */
+  /** ウィンドウを閉じる */
   close(): void {
     this.openMenuId = null;
     const adapter = this.getWindowAdapter();
@@ -342,9 +322,7 @@ export class TitlebarState {
     void adapter.close().catch(() => {});
   }
 
-  /**
-   * 内蔵テーマコントローラを次のモードへ切り替える
-   */
+  /** 内蔵テーマコントローラを次のモードへ切り替える */
   cycleInternalTheme(): void {
     this.openMenuId = null;
     if (!this.themeController) {

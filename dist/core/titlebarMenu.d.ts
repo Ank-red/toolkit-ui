@@ -1,6 +1,4 @@
-/**
- * タイトルバーのドロップダウンメニュー開閉・キーボード移動・項目解決ロジック
- */
+/** タイトルバーのドロップダウンメニュー開閉・キーボード移動・項目解決ロジック */
 import type {
   TitlebarMenu,
   TitlebarMenuEntry,
@@ -15,6 +13,7 @@ export interface MenuDomElements {
 }
 /**
  * メニュー要素が区切り線かどうかを判定する型ガード
+ *
  * @param entry 判定対象のメニュー要素
  */
 export declare function isMenuSeparator(
@@ -22,6 +21,7 @@ export declare function isMenuSeparator(
 ): entry is TitlebarMenuSeparator;
 /**
  * イベントターゲットがタイトルバーメニュー領域内かどうかを判定する
+ *
  * @param target PointerEvent / FocusEvent の target
  * @param menuRoot 判定対象インスタンスのメニューバー要素（省略時は属性セレクタで判定）
  */
@@ -31,6 +31,7 @@ export declare function isInsideMenuRoot(
 ): boolean;
 /**
  * 指定 ID のメニュートリガーボタンを DOM から検索する
+ *
  * @param menuId 対象メニュー ID
  * @param root 検索起点ノード（省略時は document）
  */
@@ -40,6 +41,7 @@ export declare function findMenuTrigger(
 ): HTMLButtonElement | null;
 /**
  * 指定 ID のメニュートリガーボタンと有効なドロップダウン項目一覧を取得する
+ *
  * @param menuId 対象メニュー ID
  * @param root 検索起点ノード（省略時は document）
  */
@@ -49,6 +51,7 @@ export declare function findMenuElements(
 ): MenuDomElements;
 /**
  * メニューバーの単一 Tab ストップ（tabindex=0）を付与すべき有効メニュー ID を返す
+ *
  * @param menus メニュー定義配列
  * @param openMenuId 現在展開中のメニュー ID
  * @param preferredMenuId 直近でフォーカス・操作されたメニュー ID
@@ -60,6 +63,7 @@ export declare function resolveTabbableMenuId(
 ): string | null;
 /**
  * 有効なメニューの中から前後へ循環移動した次のメニュー ID を返す
+ *
  * @param menus メニュー定義配列
  * @param currentMenuId 現在のメニュー ID
  * @param delta 移動方向（-1: 左 / 1: 右）
@@ -71,6 +75,7 @@ export declare function resolveAdjacentMenuId(
 ): string | null;
 /**
  * ドロップダウン内キーボード操作に対応する次のフォーカス位置を計算する
+ *
  * @param key KeyboardEvent.key
  * @param activeIndex 現在フォーカス中の項目インデックス（未一致時は -1）
  * @param itemCount 有効な項目数
@@ -102,6 +107,7 @@ export type DropdownKeyAction =
     };
 /**
  * メニュートリガーの keydown イベントから実行すべき操作を解決する
+ *
  * @param key KeyboardEvent.key
  */
 export declare function resolveMenuTriggerKeyAction(
@@ -109,6 +115,7 @@ export declare function resolveMenuTriggerKeyAction(
 ): MenuTriggerKeyAction | null;
 /**
  * ドロップダウン内の keydown イベントから実行すべき操作を解決する
+ *
  * @param key KeyboardEvent.key
  * @param activeIndex 現在フォーカス中の項目インデックス（未一致時は -1）
  * @param itemCount 有効な項目数

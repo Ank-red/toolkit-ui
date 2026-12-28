@@ -19,7 +19,7 @@ export function findMenuTrigger(menuId, root) {
     return null;
   }
   for (const el of scope.querySelectorAll(MENU_TRIGGER_SELECTOR)) {
-    if (el.dataset.ankMenuTrigger === menuId) {
+    if (el.dataset["ankMenuTrigger"] === menuId) {
       return el;
     }
   }
@@ -33,7 +33,7 @@ export function findMenuElements(menuId, root) {
   const trigger = findMenuTrigger(menuId, scope);
   let dropdown = null;
   for (const el of scope.querySelectorAll(MENU_DROPDOWN_SELECTOR)) {
-    if (el.dataset.ankMenuDropdown === menuId) {
+    if (el.dataset["ankMenuDropdown"] === menuId) {
       dropdown = el;
       break;
     }

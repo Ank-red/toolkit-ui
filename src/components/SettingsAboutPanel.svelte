@@ -217,31 +217,31 @@
 
 <style>
   .ank-about {
-    background: transparent;
-    box-shadow: none;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
     margin: 0;
     padding: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .ank-about-hero {
-    align-items: center;
     display: flex;
+    align-items: center;
     gap: 0.875rem;
   }
 
   .ank-about-icon,
   .ank-about-icon-img {
-    align-items: center;
-    block-size: 3rem;
-    border-radius: 0.75rem;
     display: inline-flex;
     flex-shrink: 0;
-    inline-size: 3rem;
     justify-content: center;
+    align-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
     object-fit: cover;
+    border-radius: 0.75rem;
   }
 
   .ank-about-heading {
@@ -253,9 +253,9 @@
   }
 
   .ank-about-title-row {
-    align-items: center;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -277,30 +277,30 @@
   }
 
   .ank-about-description {
-    color: var(--on-surface-variant);
+    margin: 0;
     font-size: 0.9rem;
     line-height: 1.5;
-    margin: 0;
+    color: var(--on-surface-variant);
   }
 
   .ank-about-meta {
-    border-block: 1px solid var(--outline-variant);
     display: grid;
-    gap: 0.5rem 1rem;
     grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 1rem;
     margin: 0;
     padding-block: 0.875rem;
+    border-block: 1px solid var(--outline-variant);
   }
 
   .ank-about-meta dt {
-    color: var(--on-surface-variant);
     font-size: 0.85rem;
+    color: var(--on-surface-variant);
   }
 
   .ank-about-meta dd {
-    font-size: 0.9rem;
-    margin: 0;
     min-inline-size: 0;
+    margin: 0;
+    font-size: 0.9rem;
     overflow-wrap: anywhere;
   }
 
@@ -311,30 +311,30 @@
   }
 
   .ank-about-section-title {
+    margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
     line-height: 1.3;
-    margin: 0;
   }
 
   .ank-about-release {
+    padding: 0.625rem 0.875rem;
     border: 1px solid var(--outline-variant);
     border-radius: 0.75rem;
-    padding: 0.625rem 0.875rem;
   }
 
   .ank-about-release-summary {
-    align-items: center;
-    cursor: pointer;
     display: flex;
+    align-items: center;
     gap: 0.625rem;
     list-style: none;
+    cursor: pointer;
   }
 
   .ank-about-date {
-    color: var(--on-surface-variant);
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
+    color: var(--on-surface-variant);
   }
 
   .ank-about-groups {
@@ -355,46 +355,46 @@
   }
 
   .ank-about-list {
-    font-size: 0.875rem;
-    line-height: 1.5;
     margin: 0;
     padding-inline-start: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
 
   .ank-about-licenses {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    list-style: none;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
 
   .ank-about-license-item {
-    border: 1px solid var(--outline-variant);
-    border-radius: 0.75rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     padding: 0.625rem 0.875rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: 0.75rem;
   }
 
   .ank-about-license-head {
-    align-items: center;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.45rem;
     font-size: 0.875rem;
   }
 
   .ank-about-copyright {
-    color: var(--on-surface-variant);
     font-size: 0.78rem;
+    color: var(--on-surface-variant);
   }
 
   .ank-about-muted {
-    color: var(--on-surface-variant);
-    font-size: 0.85rem;
     margin: 0;
+    font-size: 0.85rem;
+    color: var(--on-surface-variant);
   }
 </style>

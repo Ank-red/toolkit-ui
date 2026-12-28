@@ -140,9 +140,7 @@ interface GitHubReleaseCandidate {
   assets?: { name?: unknown; browser_download_url?: unknown }[];
 }
 
-/**
- * ダウンロード URL が `https:` かつ許可ホストのみを指すことを検証する
- */
+/** ダウンロード URL が `https:` かつ許可ホストのみを指すことを検証する */
 export function validateReleaseDownloadUrl(
   rawUrl: string,
   allowedHosts: ReadonlySet<string> = ALLOWED_RELEASE_DOWNLOAD_HOSTS,
@@ -165,9 +163,7 @@ export function validateReleaseDownloadUrl(
   return parsed.toString();
 }
 
-/**
- * SemVer 2.0 形式タグ文字列をパースする
- */
+/** SemVer 2.0 形式タグ文字列をパースする */
 export function parseSemverTag(tag: string): ParsedSemver | null {
   const cleaned = tag.trim().replace(/^v/i, "").split("+")[0] ?? "";
   const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(cleaned);
@@ -206,9 +202,7 @@ function comparePrereleaseSegments(
   return 0;
 }
 
-/**
- * 2 つのリリースタグを SemVer 優先・公開日時フォールバックで比較する
- */
+/** 2 つのリリースタグを SemVer 優先・公開日時フォールバックで比較する */
 export function compareReleaseSemver(
   tagA: string,
   tagB: string,
@@ -237,9 +231,7 @@ export function compareReleaseSemver(
   return 0;
 }
 
-/**
- * 現在バージョンと候補バージョンを比較し、同一メジャー更新・メジャー引き上げ・対象外を分類する
- */
+/** 現在バージョンと候補バージョンを比較し、同一メジャー更新・メジャー引き上げ・対象外を分類する */
 export function classifyVersionUpgrade(
   currentVersion: string,
   candidateVersion: string,
@@ -287,9 +279,7 @@ function toValidReleaseCandidate(
   };
 }
 
-/**
- * GitHub Releases 一覧 JSON から同一メジャー優先・メジャー引き上げ別エンドポイントを解決する
- */
+/** GitHub Releases 一覧 JSON から同一メジャー優先・メジャー引き上げ別エンドポイントを解決する */
 export function selectUpdateEndpointsFromReleases(
   rawReleases: unknown,
   channel: UpdateChannel,
@@ -347,9 +337,7 @@ export function selectUpdateEndpointsFromReleases(
   };
 }
 
-/**
- * バイト数を人間向けの表記（B / KB / MB）へ整形する
- */
+/** バイト数を人間向けの表記（B / KB / MB）へ整形する */
 export function formatByteSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
   if (bytes < 1024) return `${Math.round(bytes)} B`;
@@ -546,9 +534,7 @@ function createChannelStorageAccessors(
   return { getChannel, writeStoredChannel };
 }
 
-/**
- * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
- */
+/** 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する */
 export function createUpdateController(
   options: CreateUpdateControllerOptions,
 ): UpdateController {

@@ -1,8 +1,6 @@
 /** 安全な `localStorage` 読み書きヘルパー（ストレージ非対応・容量超過時の例外吸収） */
 
-/**
- * `localStorage` から文字列値を安全に読み込む
- */
+/** `localStorage` から文字列値を安全に読み込む */
 export function readStorageString(key: string, fallback: string): string;
 export function readStorageString(key: string): string | null;
 export function readStorageString(
@@ -17,9 +15,7 @@ export function readStorageString(
   }
 }
 
-/**
- * `localStorage` へ文字列値を安全に書き込む
- */
+/** `localStorage` へ文字列値を安全に書き込む */
 export function writeStorageString(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
@@ -28,18 +24,14 @@ export function writeStorageString(key: string, value: string): void {
   }
 }
 
-/**
- * `localStorage` から真偽値を安全に読み込む
- */
+/** `localStorage` から真偽値を安全に読み込む */
 export function readStorageBoolean(key: string, fallback: boolean): boolean {
   const saved = readStorageString(key);
   if (saved === null) return fallback;
   return saved === "true";
 }
 
-/**
- * `localStorage` へ真偽値を安全に書き込む
- */
+/** `localStorage` へ真偽値を安全に書き込む */
 export function writeStorageBoolean(key: string, value: boolean): void {
   writeStorageString(key, String(value));
 }

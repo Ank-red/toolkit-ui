@@ -563,37 +563,37 @@
 
 <style>
   .ank-titlebar {
-    align-items: center;
-    block-size: var(--ank-tb-h, 2.25rem);
-    border-block-end: 1px solid var(--outline-variant);
-    box-sizing: border-box;
-    display: flex;
-    gap: 0.25rem;
-    inline-size: 100%;
-    margin: 0;
-    min-block-size: 0;
-    overflow: visible;
-    padding: 0;
-    user-select: none;
     z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--ank-tb-h, 2.25rem);
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border-block-end: 1px solid var(--outline-variant);
+    user-select: none;
   }
 
   .ank-titlebar.is-fixed {
+    position: fixed;
     inset-block-start: 0;
     inset-inline: 0;
-    position: fixed;
   }
 
   .ank-titlebar.is-sticky {
-    inset-block-start: 0;
     position: sticky;
+    inset-block-start: 0;
   }
 
   .ank-titlebar.is-static,
   .ank-titlebar.is-flow {
+    position: relative;
     flex-shrink: 0;
     inline-size: 100%;
-    position: relative;
   }
 
   /* PWA Window Controls Overlay 有効時はドラッグ移動を有効化し、配置方式に応じて OS ボタン領域を退避 */
@@ -602,21 +602,21 @@
   }
 
   .ank-titlebar.is-fixed.is-wco {
-    block-size: env(titlebar-area-height, var(--ank-tb-h, 2.25rem));
-    inline-size: env(titlebar-area-width, 100%);
     inset-block-start: env(titlebar-area-y, 0px);
-    inset-inline-end: auto;
     inset-inline-start: env(titlebar-area-x, 0px);
+    inset-inline-end: auto;
+    inline-size: env(titlebar-area-width, 100%);
+    block-size: env(titlebar-area-height, var(--ank-tb-h, 2.25rem));
   }
 
   .ank-titlebar:is(.is-flow, .is-static, .is-sticky).is-wco {
-    block-size: max(var(--ank-tb-h, 2.25rem), env(titlebar-area-height, 0px));
     inline-size: 100%;
+    block-size: max(var(--ank-tb-h, 2.25rem), env(titlebar-area-height, 0px));
+    padding-inline-start: env(titlebar-area-x, 0px);
     padding-inline-end: max(
       0px,
       calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%))
     );
-    padding-inline-start: env(titlebar-area-x, 0px);
   }
 
   .ank-titlebar.is-wco :global(button),
@@ -633,11 +633,11 @@
 
   .ank-titlebar-left,
   .ank-titlebar-right {
-    align-items: center;
-    block-size: 100%;
     display: inline-flex;
     flex-shrink: 0;
+    align-items: center;
     gap: 0.15rem;
+    block-size: 100%;
   }
 
   .ank-titlebar-left {
@@ -646,57 +646,57 @@
 
   .ank-brand-icon,
   .ank-brand-img {
-    align-items: center;
     display: inline-flex;
     flex-shrink: 0;
     justify-content: center;
+    align-items: center;
     margin-inline-end: 0.2rem;
   }
 
   .ank-menu-bar {
-    align-items: center;
-    block-size: 100%;
     display: inline-flex;
+    align-items: center;
     gap: 0.1rem;
+    block-size: 100%;
   }
 
   .ank-menu-item {
+    position: relative;
+    display: inline-flex;
     align-items: center;
     block-size: 100%;
-    display: inline-flex;
-    position: relative;
   }
 
   .ank-menu-trigger {
-    block-size: 1.7rem;
-    font-size: 0.78rem;
-    margin: 0;
-    min-block-size: 0;
     min-inline-size: 0;
+    block-size: 1.7rem;
+    min-block-size: 0;
+    margin: 0;
     padding-inline: 0.55rem;
+    font-size: 0.78rem;
   }
 
   .ank-menu-item > menu.ank-dropdown {
-    block-size: max-content;
-    inset-block-end: auto;
     inset-block-start: 100%;
-    inset-inline-end: auto;
+    inset-block-end: auto;
     inset-inline-start: 0;
-    max-inline-size: calc(100vw - 1rem);
+    inset-inline-end: auto;
+    z-index: 1100;
+    visibility: hidden;
     min-inline-size: 13.5rem;
+    max-inline-size: calc(100vw - 1rem);
+    block-size: max-content;
     opacity: 0;
-    pointer-events: none;
     transform: none;
     transition: none;
-    visibility: hidden;
-    z-index: 1100;
+    pointer-events: none;
   }
 
   .ank-menu-item > menu.ank-dropdown.is-open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
     visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 
   .ank-dropdown > li {
@@ -704,13 +704,13 @@
   }
 
   .ank-dropdown-btn {
-    block-size: auto;
-    border-radius: 0;
-    inline-size: 100%;
     justify-content: flex-start;
-    margin: 0;
+    inline-size: 100%;
+    block-size: auto;
     min-block-size: 2.1rem;
+    margin: 0;
     padding: 0.3rem 0.75rem;
+    border-radius: 0;
   }
 
   .ank-menu-sep {
@@ -722,13 +722,13 @@
   }
 
   .ank-titlebar-drag {
-    align-items: center;
-    block-size: 100%;
     display: flex;
     flex: 1 1 auto;
-    gap: 0.4rem;
     justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
     min-width: 0;
+    block-size: 100%;
     padding-inline: 0.5rem;
   }
 
@@ -760,54 +760,54 @@
   }
 
   .ank-badges {
-    align-items: center;
     display: inline-flex;
     flex-shrink: 0;
+    align-items: center;
     gap: 0.25rem;
   }
 
   .ank-chip-compact {
     block-size: 1.45rem;
-    font-size: 0.7rem;
     min-block-size: 0;
     padding-inline: 0.5rem;
+    font-size: 0.7rem;
   }
 
   .ank-action-badge {
+    margin-inline-start: 0.2rem;
     font-size: 0.65rem;
     font-weight: 700;
-    margin-inline-start: 0.2rem;
     opacity: 0.85;
   }
 
   .ank-icon-btn {
-    block-size: 1.85rem;
-    inline-size: 1.85rem;
-    margin: 0;
-    min-block-size: 0;
-    min-inline-size: 0;
     position: relative;
+    inline-size: 1.85rem;
+    min-inline-size: 0;
+    block-size: 1.85rem;
+    min-block-size: 0;
+    margin: 0;
   }
 
   .ank-win-btn {
-    block-size: 100%;
-    border-radius: 0;
     inline-size: 2.75rem;
-    margin: 0;
-    min-block-size: 0;
     min-inline-size: 0;
+    block-size: 100%;
+    min-block-size: 0;
+    margin: 0;
+    border-radius: 0;
   }
 
   .ank-close-btn:hover {
-    background-color: var(--error);
     color: var(--on-error);
+    background-color: var(--error);
   }
 
   .ank-indicator-dot {
-    block-size: 0.42rem;
-    border-radius: 9999px;
     display: inline-block;
     inline-size: 0.42rem;
+    block-size: 0.42rem;
+    border-radius: 9999px;
   }
 
   @media (max-width: 560px) {

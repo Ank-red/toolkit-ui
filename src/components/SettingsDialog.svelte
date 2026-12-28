@@ -199,22 +199,22 @@
 
 <style>
   dialog.ank-settings-dialog {
-    background-color: var(--surface);
-    block-size: min(44rem, calc(100dvh - 2rem));
-    border: 1px solid var(--outline-variant);
-    border-radius: 1.25rem;
-    box-sizing: border-box;
-    color: var(--on-surface);
+    inset: 0;
     display: none;
     flex-direction: column;
+    box-sizing: border-box;
     inline-size: min(56rem, calc(100vw - 2rem));
-    inset: 0;
-    margin: auto;
-    max-block-size: calc(100dvh - 2rem);
-    max-inline-size: calc(100vw - 2rem);
     min-inline-size: 0;
-    overflow: hidden;
+    max-inline-size: calc(100vw - 2rem);
+    block-size: min(44rem, calc(100dvh - 2rem));
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
     padding: 0;
+    overflow: hidden;
+    color: var(--on-surface);
+    background-color: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: 1.25rem;
     transform: none;
     transition:
       opacity 140ms ease,
@@ -223,9 +223,9 @@
 
   dialog.ank-settings-dialog[open] {
     display: flex;
+    visibility: visible;
     opacity: 1;
     transform: none;
-    visibility: visible;
   }
 
   dialog.ank-settings-dialog::backdrop {
@@ -233,24 +233,24 @@
   }
 
   .ank-settings-header {
-    align-items: center;
-    border-block-end: 1px solid var(--outline-variant);
-    box-sizing: border-box;
     display: flex;
     flex-shrink: 0;
+    align-items: center;
     gap: 0.5rem;
+    box-sizing: border-box;
     min-block-size: 3.5rem;
     padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    border-block-end: 1px solid var(--outline-variant);
   }
 
   .ank-settings-title {
     flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    overflow: hidden;
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
-    margin: 0;
-    min-inline-size: 0;
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -275,36 +275,36 @@
   }
 
   .ank-settings-nav {
-    border-inline-end: 1px solid var(--outline-variant);
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    box-sizing: border-box;
     min-block-size: 0;
+    padding: 0.75rem;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 0.75rem;
+    border-inline-end: 1px solid var(--outline-variant);
   }
 
   .ank-settings-nav-item {
-    align-items: center;
-    block-size: auto;
-    border-radius: 0.75rem;
-    color: var(--on-surface);
     display: flex;
+    justify-content: flex-start;
+    align-items: center;
     gap: 0.75rem;
     inline-size: 100%;
-    justify-content: flex-start;
-    margin: 0;
-    min-block-size: 2.75rem;
     min-inline-size: 0;
+    block-size: auto;
+    min-block-size: 2.75rem;
+    margin: 0;
     padding: 0.5rem 0.75rem;
     text-align: start;
+    color: var(--on-surface);
+    border-radius: 0.75rem;
   }
 
   .ank-settings-nav-item.is-active {
-    background-color: var(--secondary-container);
     color: var(--on-secondary-container);
+    background-color: var(--secondary-container);
   }
 
   .ank-settings-nav-text {
@@ -316,22 +316,22 @@
   }
 
   .ank-settings-nav-label {
+    overflow: hidden;
     font-size: 0.9rem;
     font-weight: 500;
     line-height: 1.3;
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .ank-settings-nav-desc {
     display: none;
+    overflow: hidden;
     font-size: 0.75rem;
     line-height: 1.35;
-    opacity: 0.78;
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    opacity: 0.78;
   }
 
   .ank-settings-nav-chevron {
@@ -341,23 +341,23 @@
   }
 
   .ank-settings-panel {
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    min-block-size: 0;
+    box-sizing: border-box;
     min-inline-size: 0;
+    min-block-size: 0;
+    padding: 1.25rem 1.5rem;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 1.25rem 1.5rem;
   }
 
   .ank-settings-panel-header {
-    align-items: flex-start;
-    border-block-end: 1px solid var(--outline-variant);
     display: flex;
+    align-items: flex-start;
     gap: 0.625rem;
     padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--outline-variant);
   }
 
   .ank-settings-panel-heading {
@@ -369,32 +369,32 @@
   }
 
   .ank-settings-panel-title {
+    margin: 0;
     font-size: 1.05rem;
     font-weight: 600;
     line-height: 1.35;
-    margin: 0;
   }
 
   .ank-settings-panel-desc {
-    color: var(--on-surface-variant);
+    margin: 0;
     font-size: 0.85rem;
     line-height: 1.45;
-    margin: 0;
+    color: var(--on-surface-variant);
   }
 
   .ank-settings-empty {
-    color: var(--on-surface-variant);
     margin: 0;
+    color: var(--on-surface-variant);
   }
 
   @media (max-width: 759.98px) {
     dialog.ank-settings-dialog {
+      inline-size: 100vw;
+      max-inline-size: 100vw;
       block-size: 100dvh;
+      max-block-size: 100dvh;
       border: none;
       border-radius: 0;
-      inline-size: 100vw;
-      max-block-size: 100dvh;
-      max-inline-size: 100vw;
     }
 
     .ank-settings-header {
@@ -406,8 +406,8 @@
     }
 
     .ank-settings-nav {
-      border-inline-end: none;
       padding: 0.75rem 1rem;
+      border-inline-end: none;
     }
 
     .ank-settings-nav-desc,

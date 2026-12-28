@@ -116,49 +116,35 @@ export interface UpdateController {
     onProgress?: (progress: UpdateProgressPayload) => void,
   ): Promise<void>;
 }
-/**
- * ダウンロード URL が `https:` かつ許可ホストのみを指すことを検証する
- */
+/** ダウンロード URL が `https:` かつ許可ホストのみを指すことを検証する */
 export declare function validateReleaseDownloadUrl(
   rawUrl: string,
   allowedHosts?: ReadonlySet<string>,
 ): string | null;
-/**
- * SemVer 2.0 形式タグ文字列をパースする
- */
+/** SemVer 2.0 形式タグ文字列をパースする */
 export declare function parseSemverTag(tag: string): ParsedSemver | null;
-/**
- * 2 つのリリースタグを SemVer 優先・公開日時フォールバックで比較する
- */
+/** 2 つのリリースタグを SemVer 優先・公開日時フォールバックで比較する */
 export declare function compareReleaseSemver(
   tagA: string,
   tagB: string,
   publishedAtA?: string,
   publishedAtB?: string,
 ): number;
-/**
- * 現在バージョンと候補バージョンを比較し、同一メジャー更新・メジャー引き上げ・対象外を分類する
- */
+/** 現在バージョンと候補バージョンを比較し、同一メジャー更新・メジャー引き上げ・対象外を分類する */
 export declare function classifyVersionUpgrade(
   currentVersion: string,
   candidateVersion: string,
 ): UpdateScope | null;
-/**
- * GitHub Releases 一覧 JSON から同一メジャー優先・メジャー引き上げ別エンドポイントを解決する
- */
+/** GitHub Releases 一覧 JSON から同一メジャー優先・メジャー引き上げ別エンドポイントを解決する */
 export declare function selectUpdateEndpointsFromReleases(
   rawReleases: unknown,
   channel: UpdateChannel,
   currentVersion: string,
   allowedHosts?: ReadonlySet<string>,
 ): SelectedUpdateEndpoints;
-/**
- * バイト数を人間向けの表記（B / KB / MB）へ整形する
- */
+/** バイト数を人間向けの表記（B / KB / MB）へ整形する */
 export declare function formatByteSize(bytes: number): string;
-/**
- * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
- */
+/** 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する */
 export declare function createUpdateController(
   options: CreateUpdateControllerOptions,
 ): UpdateController;

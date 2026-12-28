@@ -1,6 +1,4 @@
-/**
- * カスタムタイトルバーの配置位置・キャプションボタン可視性の純粋レイアウト計算
- */
+/** カスタムタイトルバーの配置位置・キャプションボタン可視性の純粋レイアウト計算 */
 import type {
   CaptionControlsVisibility,
   TitlebarPosition,
@@ -17,9 +15,7 @@ export const SAFE_TOP_CSS_VAR = "--ank-safe-top";
 /** 既定のタイトルバー高さ */
 export const DEFAULT_TITLEBAR_HEIGHT = "2.25rem";
 
-/**
- * 現在の実行環境と表示モード設定からタイトルバーを描画すべきか判定する
- */
+/** 現在の実行環境と表示モード設定からタイトルバーを描画すべきか判定する */
 export function shouldRenderTitlebar(params: {
   readonly visibility: TitlebarVisibility;
   readonly isTauri: boolean;
@@ -37,9 +33,7 @@ export function shouldRenderTitlebar(params: {
   }
 }
 
-/**
- * ウィンドウ制御 3 ボタン（最小化・最大化/復元・閉じる）を表示すべきか判定する
- */
+/** ウィンドウ制御 3 ボタン（最小化・最大化/復元・閉じる）を表示すべきか判定する */
 export function shouldShowCaptionButtons(params: {
   readonly showWindowControls: CaptionControlsVisibility;
   readonly isTauri: boolean;
@@ -60,9 +54,7 @@ export function shouldShowCaptionButtons(params: {
   }
 }
 
-/**
- * :root へ設定する --ank-titlebar-height の CSS 値文字列を算出する
- */
+/** :root へ設定する --ank-titlebar-height の CSS 値文字列を算出する */
 export function computeTitlebarCssHeight(params: {
   readonly visible: boolean;
   readonly position: TitlebarPosition;
@@ -81,9 +73,7 @@ export function computeTitlebarCssHeight(params: {
   return baseHeight;
 }
 
-/**
- * バージョン表記を "vX.Y.Z" 形式へ正規化する（空文字列の場合は空文字のまま返す）
- */
+/** バージョン表記を "vX.Y.Z" 形式へ正規化する（空文字列の場合は空文字のまま返す） */
 export function formatVersionLabel(version?: string): string {
   const trimmed = version?.trim() ?? "";
   if (!trimmed) {
@@ -94,9 +84,7 @@ export function formatVersionLabel(version?: string): string {
     : `v${trimmed}`;
 }
 
-/**
- * トーン種別を BeerCSS v5 標準クラス文字列へ変換する
- */
+/** トーン種別を BeerCSS v5 標準クラス文字列へ変換する */
 export function resolveToneChipClass(tone: TitlebarTone = "neutral"): string {
   switch (tone) {
     case "primary":
@@ -114,23 +102,17 @@ export function resolveToneChipClass(tone: TitlebarTone = "neutral"): string {
   }
 }
 
-/**
- * CSS 変数名が安全なカスタムプロパティ形式（`--*`）かどうかを検証する
- */
+/** CSS 変数名が安全なカスタムプロパティ形式（`--*`）かどうかを検証する */
 export function isValidCssVarName(name?: string): name is string {
   return Boolean(name && /^--[a-zA-Z0-9-_]+$/.test(name));
 }
 
-/**
- * タイトルバーの配置モードが通常ドキュメントフロー配置（`"static"` または `"flow"`）かどうかを判定する
- */
+/** タイトルバーの配置モードが通常ドキュメントフロー配置（`"static"` または `"flow"`）かどうかを判定する */
 export function isFlowTitlebarPosition(position: TitlebarPosition): boolean {
   return position === "static" || position === "flow";
 }
 
-/**
- * ドキュメントルートへタイトルバー関連の CSS カスタムプロパティを同期する
- */
+/** ドキュメントルートへタイトルバー関連の CSS カスタムプロパティを同期する */
 export function applyTitlebarRootCssVars(params: {
   readonly cssHeight: string;
   readonly syncRootCssVars: boolean;
@@ -164,9 +146,7 @@ export function applyTitlebarRootCssVars(params: {
   }
 }
 
-/**
- * アンマウント時にタイトルバー関連の CSS カスタムプロパティを初期状態へ戻す
- */
+/** アンマウント時にタイトルバー関連の CSS カスタムプロパティを初期状態へ戻す */
 export function resetTitlebarRootCssVars(params: {
   readonly syncRootCssVars: boolean;
   readonly syncBeerCssTop: boolean;

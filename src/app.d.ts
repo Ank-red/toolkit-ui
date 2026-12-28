@@ -1,9 +1,7 @@
 /// <reference types="vite/client" />
 import type {} from "beercss";
 
-/**
- * Web 標準 Window Controls Overlay API のジオメトリ変更イベント
- */
+/** Web 標準 Window Controls Overlay API のジオメトリ変更イベント */
 interface WindowControlsOverlayGeometryChangeEvent extends Event {
   /** タイトルバー領域の矩形 */
   readonly titlebarAreaRect: DOMRect;
@@ -11,9 +9,7 @@ interface WindowControlsOverlayGeometryChangeEvent extends Event {
   readonly visible: boolean;
 }
 
-/**
- * Navigator.windowControlsOverlay の型定義
- */
+/** Navigator.windowControlsOverlay の型定義 */
 interface WindowControlsOverlay extends EventTarget {
   /** Window Controls Overlay が有効表示中かどうか */
   readonly visible: boolean;

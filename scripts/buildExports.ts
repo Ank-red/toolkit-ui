@@ -2,8 +2,8 @@
 /**
  * `@ankred/toolkit-ui` 公開用 ESM・Svelte・型定義パッケージビルダー (`dist/`)
  *
- * `@ankred/toolkit-dev/svelteExports` の共通ビルダーへ委譲し、
- * Props 型は `src/core/svelteComponentProps.ts` を単一正本として検証する。
+ * `@ankred/toolkit-dev/svelteExports` の共通ビルダーへ委譲し、 Props 型は
+ * `src/core/svelteComponentProps.ts` を単一正本として検証する。
  */
 
 import path from "node:path";
@@ -71,7 +71,8 @@ export type {
 } from "./core/types.js";`;
 
 /**
- * `src/` から公開用 `dist/`（純粋 ESM JS・Runes `.svelte.js`・TS 除去済み `.svelte`・`.d.ts`）を生成する
+ * `src/` から公開用 `dist/`（純粋 ESM JS・Runes `.svelte.js`・TS 除去済み
+ * `.svelte`・`.d.ts`）を生成する
  */
 export async function buildToolkitUiExports(
   rootDir: string = path.resolve(import.meta.dir, ".."),

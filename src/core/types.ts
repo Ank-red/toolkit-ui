@@ -1,24 +1,16 @@
 import type { ChangelogCommitInput } from "./changelogGroup.ts";
 
-/**
- * アプリ全体のカラーテーマ指定モード
- */
+/** アプリ全体のカラーテーマ指定モード */
 export type ThemeMode = "light" | "dark" | "system";
 
-/**
- * システム設定を解決した後の実効カラーモード
- */
+/** システム設定を解決した後の実効カラーモード */
 export type ResolvedColorMode = "light" | "dark";
 
-/**
- * 実行時プラットフォーム種別
- */
+/** 実行時プラットフォーム種別 */
 export type RuntimePlatform =
   "tauri" | "pwa-wco" | "pwa-standalone" | "browser";
 
-/**
- * タイトルバーの表示条件モード
- */
+/** タイトルバーの表示条件モード */
 export type TitlebarVisibility = "auto" | "always" | "tauri-only" | "wco-only";
 
 /**
@@ -28,33 +20,23 @@ export type TitlebarVisibility = "auto" | "always" | "tauri-only" | "wco-only";
  */
 export type TitlebarPosition = "fixed" | "sticky" | "static" | "flow";
 
-/**
- * タイトル文字列の配置位置
- */
+/** タイトル文字列の配置位置 */
 export type TitlebarAlign = "center" | "left";
 
-/**
- * バッジおよびアクションのトーン種別（BeerCSS 標準色トークンへ対応）
- */
+/** バッジおよびアクションのトーン種別（BeerCSS 標準色トークンへ対応） */
 export type TitlebarTone =
   "neutral" | "primary" | "secondary" | "tertiary" | "error" | "warning";
 
-/**
- * キャプション 3 ボタン（最小化・最大化・閉じる）の表示制御
- */
+/** キャプション 3 ボタン（最小化・最大化・閉じる）の表示制御 */
 export type CaptionControlsVisibility = "auto" | "always" | "never";
 
-/**
- * タイトルバー内ドロップダウンメニューの区切り線
- */
+/** タイトルバー内ドロップダウンメニューの区切り線 */
 export interface TitlebarMenuSeparator {
   readonly kind: "separator";
   readonly id?: string;
 }
 
-/**
- * タイトルバー内ドロップダウンメニューの選択項目
- */
+/** タイトルバー内ドロップダウンメニューの選択項目 */
 export interface TitlebarMenuItem {
   readonly kind?: "item";
   readonly id: string;
@@ -69,14 +51,10 @@ export interface TitlebarMenuItem {
   readonly onSelect?: () => void;
 }
 
-/**
- * タイトルバー内ドロップダウンメニュー要素（項目または区切り線）
- */
+/** タイトルバー内ドロップダウンメニュー要素（項目または区切り線） */
 export type TitlebarMenuEntry = TitlebarMenuItem | TitlebarMenuSeparator;
 
-/**
- * タイトルバー左側のドロップダウンメニュー定義
- */
+/** タイトルバー左側のドロップダウンメニュー定義 */
 export interface TitlebarMenu {
   readonly id: string;
   readonly label: string;
@@ -85,9 +63,7 @@ export interface TitlebarMenu {
   readonly items: readonly TitlebarMenuEntry[];
 }
 
-/**
- * タイトル付近に表示する汎用ステータスバッジ定義
- */
+/** タイトル付近に表示する汎用ステータスバッジ定義 */
 export interface TitlebarBadge {
   readonly id: string;
   readonly label: string;
@@ -99,9 +75,7 @@ export interface TitlebarBadge {
   readonly onClick?: () => void;
 }
 
-/**
- * タイトルバー右側に配置する汎用アクションボタン定義
- */
+/** タイトルバー右側に配置する汎用アクションボタン定義 */
 export interface TitlebarAction {
   readonly id: string;
   readonly label?: string;
@@ -116,9 +90,7 @@ export interface TitlebarAction {
   readonly onClick: () => void;
 }
 
-/**
- * デスクトップランタイム（Tauri 等）向けのウィンドウ操作アダプタ境界
- */
+/** デスクトップランタイム（Tauri 等）向けのウィンドウ操作アダプタ境界 */
 export interface TitlebarWindowAdapter {
   /** 現在の実行環境でネイティブウィンドウ操作が利用可能かどうか */
   isSupported(): boolean;
@@ -136,9 +108,7 @@ export interface TitlebarWindowAdapter {
   onResized(handler: () => void): Promise<() => void>;
 }
 
-/**
- * 汎用アプリタイトルバーの設定オプション
- */
+/** 汎用アプリタイトルバーの設定オプション */
 export interface TitlebarOptions {
   /** アプリ表示タイトル */
   readonly title: string;
@@ -189,7 +159,10 @@ export interface TitlebarOptions {
   readonly showWindowControls?: CaptionControlsVisibility;
   /** :root の --ank-titlebar-height / --ank-safe-top を自動同期するか（既定: true） */
   readonly syncRootCssVars?: boolean;
-  /** :root の --ank-safe-top へタイトルバー高さを反映するか（既定: "fixed" / "sticky" 時のみ true、"static" / "flow" 時は二重パディング防止のため false） */
+  /**
+   * :root の --ank-safe-top へタイトルバー高さを反映するか（既定: "fixed" / "sticky" 時のみ
+   * true、"static" / "flow" 時は二重パディング防止のため false）
+   */
   readonly syncSafeTop?: boolean;
   /** :root の BeerCSS --top 変数を --ank-safe-top へ自動同期するか（既定: false） */
   readonly syncBeerCssTop?: boolean;
@@ -201,9 +174,7 @@ export interface TitlebarOptions {
   readonly ariaLabel?: string;
 }
 
-/**
- * mountTitlebar() のマウントオプション
- */
+/** MountTitlebar() のマウントオプション */
 export interface MountTitlebarOptions extends TitlebarOptions {
   /** マウント先コンテナ（既定: document.body） */
   readonly target?: HTMLElement;
@@ -211,9 +182,7 @@ export interface MountTitlebarOptions extends TitlebarOptions {
   readonly anchor?: Node | null;
 }
 
-/**
- * mountTitlebar() が返す制御ハンドル
- */
+/** MountTitlebar() が返す制御ハンドル */
 export interface MountedTitlebar {
   /** オプションをリアクティブに部分更新する */
   update(next: Partial<TitlebarOptions>): void;
@@ -221,14 +190,10 @@ export interface MountedTitlebar {
   destroy(): void;
 }
 
-/**
- * 設定ダイアログの狭幅（モバイル）表示時の遷移ステップ
- */
+/** 設定ダイアログの狭幅（モバイル）表示時の遷移ステップ */
 export type SettingsMobileView = "categories" | "detail";
 
-/**
- * 共通設定ダイアログのカテゴリ項目定義
- */
+/** 共通設定ダイアログのカテゴリ項目定義 */
 export interface SettingsCategoryItem {
   /** カテゴリ識別子（一意） */
   readonly id: string;
@@ -240,9 +205,7 @@ export interface SettingsCategoryItem {
   readonly description?: string;
 }
 
-/**
- * ソフトウェア情報パネルに表示するサードパーティ等のライセンス表記項目
- */
+/** ソフトウェア情報パネルに表示するサードパーティ等のライセンス表記項目 */
 export interface SettingsLicenseItem {
   /** ソフトウェア・ライブラリ名 */
   readonly name: string;

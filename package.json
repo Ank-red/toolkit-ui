@@ -1,13 +1,13 @@
 {
   "name": "@ankred/toolkit-ui",
-  "appTitle": "ANKRED Toolkit UI",
+  "version": "1.3.2-pre.1",
   "private": false,
-  "publishConfig": {
-    "access": "public"
-  },
-  "version": "1.3.1",
-  "type": "module",
   "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
+  "homepage": "https://github.com/Ank-red/toolkit-ui",
+  "bugs": {
+    "url": "https://github.com/Ank-red/toolkit-ui/issues"
+  },
+  "license": "MPL-2.0",
   "author": {
     "name": "ANKRED",
     "url": "https://ank.red",
@@ -16,22 +16,18 @@
       "misskey": "https://misskey.io/@Ankred"
     }
   },
-  "homepage": "https://github.com/Ank-red/toolkit-ui",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ank-red/toolkit-ui.git"
   },
-  "bugs": {
-    "url": "https://github.com/Ank-red/toolkit-ui/issues"
-  },
-  "license": "MPL-2.0",
-  "sideEffects": [
-    "*.css"
-  ],
   "files": [
     "dist",
     "LICENSE",
     "README.md"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -78,6 +74,9 @@
     },
     "./styles.css": "./dist/styles.css"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build",
@@ -89,21 +88,6 @@
     "test": "bun test",
     "changelog": "ank-changelog",
     "release": "ank-release"
-  },
-  "toolkitDev": {
-    "release": {
-      "changelogFile": "README/CHANGELOG.md"
-    }
-  },
-  "peerDependencies": {
-    "beercss": "^5.0.0",
-    "svelte": "^5.0.0",
-    "@tauri-apps/api": "^2.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@tauri-apps/api": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@ankred/toolkit-dev": "^1.5.1",
@@ -117,5 +101,21 @@
     "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.6"
+  },
+  "peerDependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "beercss": "^5.0.0",
+    "svelte": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/api": {
+      "optional": true
+    }
+  },
+  "appTitle": "ANKRED Toolkit UI",
+  "toolkitDev": {
+    "release": {
+      "changelogFile": "README/CHANGELOG.md"
+    }
   }
 }

@@ -1,6 +1,4 @@
-/**
- * 更新履歴テキストを接頭辞別（追加・変更・修正・削除）にグルーピングする純粋ヘルパー
- */
+/** 更新履歴テキストを接頭辞別（追加・変更・修正・削除）にグルーピングする純粋ヘルパー */
 import type { SettingsChangelogRelease, TitlebarTone } from "./types.ts";
 
 /** `__APP_CHANGELOG__`（`releases` 形式）の最小互換入力型 */
@@ -18,15 +16,11 @@ export interface RawChangelogRelease {
 const INTERNAL_COMMIT_PATTERN =
   /^(?:dev|chore|ci|test|build)(?:\([^)]*\))?!?\s*[:：]/i;
 
-/**
- * 変更履歴コミットの標準カテゴリ種別
- */
+/** 変更履歴コミットの標準カテゴリ種別 */
 export type ChangelogCategory =
   "add" | "change" | "fix" | "remove" | "dev" | "other";
 
-/**
- * カテゴリ表示用のメタ情報
- */
+/** カテゴリ表示用のメタ情報 */
 export interface ChangelogCategoryMeta {
   /** カテゴリ識別子 */
   readonly category: ChangelogCategory;
@@ -40,17 +34,13 @@ export interface ChangelogCategoryMeta {
   readonly order: number;
 }
 
-/**
- * グルーピング対象となる最小コミット入力構造
- */
+/** グルーピング対象となる最小コミット入力構造 */
 export interface ChangelogCommitInput {
   /** コミットメッセージ先頭行（例: "Add: 検索機能を追加"） */
   readonly message: string;
 }
 
-/**
- * カテゴリ分類済みの変更履歴エントリ
- */
+/** カテゴリ分類済みの変更履歴エントリ */
 export interface ParsedChangelogEntry<T extends ChangelogCommitInput> {
   /** 元のコミット情報 */
   readonly commit: T;
@@ -60,9 +50,7 @@ export interface ParsedChangelogEntry<T extends ChangelogCommitInput> {
   readonly summary: string;
 }
 
-/**
- * カテゴリ別にまとめられた変更履歴グループ
- */
+/** カテゴリ別にまとめられた変更履歴グループ */
 export interface ChangelogGroup<T extends ChangelogCommitInput> {
   /** グループカテゴリ */
   readonly category: ChangelogCategory;
@@ -72,9 +60,7 @@ export interface ChangelogGroup<T extends ChangelogCommitInput> {
   readonly entries: readonly ParsedChangelogEntry<T>[];
 }
 
-/**
- * `groupChangelogCommits()` の動作オプション
- */
+/** `groupChangelogCommits()` の動作オプション */
 export interface GroupChangelogOptions {
   /** `dev` カテゴリを結果に含めるかどうか（既定: true） */
   readonly includeDev?: boolean;
@@ -84,9 +70,7 @@ export interface GroupChangelogOptions {
   readonly categoryOrder?: readonly ChangelogCategory[];
 }
 
-/**
- * 標準カテゴリのメタ情報マップ
- */
+/** 標準カテゴリのメタ情報マップ */
 export const CHANGELOG_CATEGORY_META: Readonly<
   Record<ChangelogCategory, ChangelogCategoryMeta>
 > = {
@@ -134,9 +118,7 @@ export const CHANGELOG_CATEGORY_META: Readonly<
   },
 };
 
-/**
- * 標準のカテゴリ表示順
- */
+/** 標準のカテゴリ表示順 */
 export const DEFAULT_CHANGELOG_CATEGORY_ORDER: readonly ChangelogCategory[] = [
   "add",
   "change",
@@ -150,6 +132,7 @@ const PREFIX_PATTERN = /^\s*(add|change|fix|remove|dev)\s*:\s*/i;
 
 /**
  * コミットメッセージ先頭プレフィックスからカテゴリを判定する
+ *
  * @param message コミットメッセージ文字列
  */
 export function classifyChangelogCommit(message: string): ChangelogCategory {
@@ -172,6 +155,7 @@ export function classifyChangelogCommit(message: string): ChangelogCategory {
 
 /**
  * コミットメッセージ先頭の `Add:` 等のカテゴリプレフィックスを除去して要約文を返す
+ *
  * @param message コミットメッセージ文字列
  */
 export function stripChangelogPrefix(message: string): string {
@@ -181,6 +165,7 @@ export function stripChangelogPrefix(message: string): string {
 
 /**
  * 単一コミットをカテゴリと要約文付きのエントリへ変換する
+ *
  * @param commit コミット情報
  */
 export function parseChangelogEntry<T extends ChangelogCommitInput>(
@@ -195,6 +180,7 @@ export function parseChangelogEntry<T extends ChangelogCommitInput>(
 
 /**
  * コミット一覧をカテゴリ別に分類・グルーピングして返す（空グループは除外）
+ *
  * @param commits コミット情報配列
  * @param options フィルタおよび並び順オプション
  */
@@ -252,8 +238,8 @@ export function groupChangelogCommits<T extends ChangelogCommitInput>(
 }
 
 /**
- * `@ankred/toolkit-dev/vite` が注入した変更履歴リリース配列から内部コミットを除外し、
- * `SettingsAboutPanel` 互換のリリース一覧へ整形する
+ * `@ankred/toolkit-dev/vite` が注入した変更履歴リリース配列から内部コミットを除外し、 `SettingsAboutPanel`
+ * 互換のリリース一覧へ整形する
  */
 export function buildAboutChangelogReleases(
   rawReleases: readonly RawChangelogRelease[],

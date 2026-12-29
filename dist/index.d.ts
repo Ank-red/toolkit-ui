@@ -14,6 +14,14 @@ export {
   type ParsedChangelogEntry,
   type RawChangelogRelease,
 } from "./core/changelogGroup.js";
+export {
+  DIALOG_MOBILE_BREAKPOINT_PX,
+  isPointerOutsideDialogRect,
+  resolveDialogClosedBy,
+  supportsNativeDialogClosedBy,
+  type DialogClosedBy,
+  type DialogRectLike,
+} from "./core/dialog.js";
 export { isEditableTarget } from "./core/domInput.js";
 export {
   detectRuntimePlatform,
@@ -72,6 +80,7 @@ export {
 } from "./core/titlebarMenu.js";
 export type {
   CaptionControlsVisibility,
+  DialogSize,
   FieldDropdownOption,
   FieldDropdownValue,
   MountedTitlebar,

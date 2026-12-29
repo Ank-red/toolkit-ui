@@ -7,6 +7,12 @@ export {
   parseChangelogEntry,
   stripChangelogPrefix,
 } from "./core/changelogGroup.js";
+export {
+  DIALOG_MOBILE_BREAKPOINT_PX,
+  isPointerOutsideDialogRect,
+  resolveDialogClosedBy,
+  supportsNativeDialogClosedBy,
+} from "./core/dialog.js";
 export { isEditableTarget } from "./core/domInput.js";
 export {
   detectRuntimePlatform,

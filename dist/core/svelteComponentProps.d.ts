@@ -1,6 +1,7 @@
 /** 公開 Svelte 5 コンポーネント Props 型の単一正本定義 */
 import type { Snippet } from "svelte";
 import type {
+  DialogSize,
   FieldDropdownOption,
   FieldDropdownValue,
   SettingsCategoryItem,
@@ -23,6 +24,45 @@ export interface BarTitleProps extends TitlebarOptions {
   /** 右側領域の先頭に追加する任意スニペット */
   readonly trailing?: Snippet;
 }
+/** Dialog コンポーネントが受け取る Props */
+export interface DialogProps {
+  /** ダイアログの開閉状態（双方向バインド対応、既定: `false`） */
+  open?: boolean;
+  /** ヘッダー見出しタイトル（未指定時は `ariaLabel` を指定推奨） */
+  readonly title?: string;
+  /** 見出し左横に表示する Material Symbols アイコン名（省略可） */
+  readonly icon?: string;
+  /** `title` 未指定時のアクセシビリティ用ラベル */
+  readonly ariaLabel?: string;
+  /** ダイアログ幅サイズプリセット（既定: `"md"`） */
+  readonly size?: DialogSize;
+  /**
+   * 背景クリック・Escape キー・閉じるボタンで閉じられるか（既定: `true`）
+   *
+   * 処理中ロックなどで閉鎖を一時抑止したい場合は `false` を指定する。
+   */
+  readonly dismissible?: boolean;
+  /** 狭幅画面（760px 未満）で全画面表示へ切り替えるか（既定: `false`） */
+  readonly mobileFullscreen?: boolean;
+  /** 本文領域の高さをダイアログ上限いっぱいまで確保するか（既定: `false`） */
+  readonly fillHeight?: boolean;
+  /** 本文領域の内側余白・既定スクロールを外し、子要素側でペイン分割を制御するか（既定: `false`） */
+  readonly flushBody?: boolean;
+  /** ヘッダー右端に閉じるボタンを表示するか（既定: `true`） */
+  readonly showCloseButton?: boolean;
+  /** 閉じるボタンの `aria-label`（既定: `"閉じる"`） */
+  readonly closeLabel?: string;
+  /** ダイアログが閉じられた際の通知コールバック */
+  readonly onClose?: () => void;
+  /** ヘッダー左端（タイトル前）に配置する任意スニペット */
+  readonly headerLeading?: Snippet;
+  /** ヘッダー右端（閉じるボタン左）に配置する任意スニペット */
+  readonly headerActions?: Snippet;
+  /** ダイアログ本文スニペット */
+  readonly children: Snippet;
+  /** ダイアログ下部フッター（アクションボタン群等）スニペット */
+  readonly footer?: Snippet;
+}
 /** SettingsDialog コンポーネントが受け取る Props */
 export interface SettingsDialogProps {
   /** ダイアログの開閉状態（双方向バインド対応、既定: `false`） */
@@ -33,6 +73,8 @@ export interface SettingsDialogProps {
   activeCategoryId?: string;
   /** ダイアログ見出しタイトル（既定: `"設定"`） */
   readonly title?: string;
+  /** 背景クリック・Escape キー・閉じるボタンで閉じられるか（既定: `true`） */
+  readonly dismissible?: boolean;
   /** ダイアログが閉じられた際の通知コールバック */
   readonly onClose?: () => void;
   /** 選択中カテゴリの内容を描画するスニペット */

@@ -70,6 +70,8 @@ describe("dist 公開成果物の同期・互換性検証", () => {
 
     const distFiles = new Set(listFilesRecursive(DIST_DIR));
     expect(distFiles.has("styles.css")).toBe(true);
+    expect(distFiles.has("components/Dialog.svelte")).toBe(true);
+    expect(distFiles.has("components/Dialog.svelte.d.ts")).toBe(true);
     expect(distFiles.has("components/FieldDropdown.svelte")).toBe(true);
     expect(distFiles.has("components/FieldDropdown.svelte.d.ts")).toBe(true);
     expect(distFiles.has("components/SettingsDialog.svelte")).toBe(true);

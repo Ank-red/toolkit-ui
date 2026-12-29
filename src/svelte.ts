@@ -10,12 +10,14 @@ import { runViewTransition as runCoreViewTransition } from "./core/viewTransitio
 import { createTitlebarPropsBox } from "./states/titlebarMountState.svelte.ts";
 
 export { BarTitle };
+export { default as Dialog } from "./components/Dialog.svelte";
 export { default as FieldDropdown } from "./components/FieldDropdown.svelte";
 export { default as SettingsAboutPanel } from "./components/SettingsAboutPanel.svelte";
 export { default as SettingsDialog } from "./components/SettingsDialog.svelte";
 export { default as SettingsUpdatePanel } from "./components/SettingsUpdatePanel.svelte";
 export type {
   BarTitleProps,
+  DialogProps,
   FieldDropdownProps,
   SettingsAboutPanelProps,
   SettingsDialogProps,
@@ -23,6 +25,7 @@ export type {
 } from "./core/svelteComponentProps.ts";
 export type {
   CaptionControlsVisibility,
+  DialogSize,
   FieldDropdownOption,
   FieldDropdownValue,
   MountedTitlebar,

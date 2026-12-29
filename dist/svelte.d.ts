@@ -2,6 +2,7 @@ import type { Component } from "svelte";
 import type { MountedTitlebar, MountTitlebarOptions } from "./core/types.js";
 import type {
   BarTitleProps,
+  DialogProps,
   FieldDropdownProps,
   SettingsDialogProps,
   SettingsAboutPanelProps,
@@ -10,6 +11,7 @@ import type {
 
 export type {
   BarTitleProps,
+  DialogProps,
   FieldDropdownProps,
   SettingsDialogProps,
   SettingsAboutPanelProps,
@@ -18,6 +20,9 @@ export type {
 
 /** Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー */
 export declare const BarTitle: Component<BarTitleProps>;
+
+/** 背景クリック閉じ・Escape 制御・サイズ切替・狭幅全画面化を備えた汎用モーダルダイアログ */
+export declare const Dialog: Component<DialogProps>;
 
 /** ダイアログ内クリップを回避するポータル対応の BeerCSS v5 カスタムドロップダウン */
 export declare const FieldDropdown: Component<FieldDropdownProps>;
@@ -46,6 +51,7 @@ export {
 } from "./states/titlebarState.svelte.js";
 export type {
   CaptionControlsVisibility,
+  DialogSize,
   FieldDropdownOption,
   FieldDropdownValue,
   MountedTitlebar,

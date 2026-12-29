@@ -176,6 +176,8 @@ export interface MountedTitlebar {
   /** タイトルバーをアンマウントし、リスナーおよび CSS 変数を解放する */
   destroy(): void;
 }
+/** 汎用モーダルダイアログの幅サイズプリセット */
+export type DialogSize = "sm" | "md" | "lg" | "xl";
 /** 設定ダイアログの狭幅（モバイル）表示時の遷移ステップ */
 export type SettingsMobileView = "categories" | "detail";
 /** 共通設定ダイアログのカテゴリ項目定義 */

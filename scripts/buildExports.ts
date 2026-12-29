@@ -26,6 +26,12 @@ const SVELTE_COMPONENT_SPECS: readonly SvelteComponentExportSpec[] = [
       "Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー",
   },
   {
+    name: "Dialog",
+    propsName: "DialogProps",
+    description:
+      "背景クリック閉じ・Escape 制御・サイズ切替・狭幅全画面化を備えた汎用モーダルダイアログ",
+  },
+  {
     name: "FieldDropdown",
     propsName: "FieldDropdownProps",
     description:
@@ -66,6 +72,7 @@ export {
 } from "./states/titlebarState.svelte.js";
 export type {
   CaptionControlsVisibility,
+  DialogSize,
   FieldDropdownOption,
   FieldDropdownValue,
   MountedTitlebar,

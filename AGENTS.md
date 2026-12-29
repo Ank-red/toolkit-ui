@@ -16,7 +16,7 @@
 - `src/index.ts` / `src/svelte.ts`: 公開ルート（純粋 TS コア一式）および Svelte 5 UI 公開窓口
 - `src/core/`: Svelte 非依存の純粋 TS ロジックおよび環境境界アダプタ（`tauriWindow.ts` [./tauri], `vitePlugin.ts` [./vite], `themeControl.ts`, `changelogGroup.ts`, `updater.ts`, `storage.ts`, `viewTransition.ts`, `types.ts`, `svelteComponentProps.ts` 等）
 - `src/states/`: Svelte 5 Runes 状態クラス（`*.svelte.ts`）
-- `src/components/`: 汎用 UI コンポーネント（`BarTitle.svelte`, `FieldDropdown.svelte`, `SettingsDialog.svelte`, `SettingsAboutPanel.svelte`, `SettingsUpdatePanel.svelte`）
+- `src/components/`: 汎用 UI コンポーネント（`BarTitle.svelte`, `Dialog.svelte`, `FieldDropdown.svelte`, `SettingsDialog.svelte`, `SettingsAboutPanel.svelte`, `SettingsUpdatePanel.svelte`）
 - `src/rust/`: Tauri v2 バックエンド向け純粋 Rust 自動更新補助クレート（`lib.rs`, `updater.rs`）
 - `src/styles.css`: 共通レイアウトシェル（`.ank-app-shell` / `.ank-app-scroll`）・Z レイヤートークン・最スリムスクロールバー
 - `playground/`: 単体 UI 検証プレイグラウンド（`index.html`, `main.ts`, `App.svelte`, `app.css`, `env.d.ts`、`exports` 対象外）

@@ -1,4 +1,3 @@
-export { mountTitlebar } from "./mountTitlebar.js";
 export {
   buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,
@@ -17,6 +16,11 @@ export {
   observeWindowControlsOverlay,
 } from "./core/runtimeEnv.js";
 export {
+  resolveActiveSettingsCategory,
+  sanitizeExternalUrl,
+  SETTINGS_DIALOG_BREAKPOINT_PX,
+} from "./core/settingsDialog.js";
+export {
   readStorageBoolean,
   readStorageJson,
   readStorageString,
@@ -25,11 +29,6 @@ export {
   writeStorageJson,
   writeStorageString,
 } from "./core/storage.js";
-export {
-  resolveActiveSettingsCategory,
-  sanitizeExternalUrl,
-  SETTINGS_DIALOG_BREAKPOINT_PX,
-} from "./core/settingsDialog.js";
 export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
@@ -60,4 +59,16 @@ export {
   findMatchingMenuShortcutItem,
   matchesMenuShortcut,
 } from "./core/titlebarMenu.js";
+export {
+  ALLOWED_RELEASE_DOWNLOAD_HOSTS,
+  classifyVersionUpgrade,
+  compareReleaseSemver,
+  createUpdateController,
+  formatByteSize,
+  isValidUpdateChannel,
+  parseSemverTag,
+  selectUpdateEndpointsFromReleases,
+  UPDATE_CHANNEL_OPTIONS,
+  validateReleaseDownloadUrl,
+} from "./core/updater.js";
 export { runViewTransition } from "./core/viewTransition.js";

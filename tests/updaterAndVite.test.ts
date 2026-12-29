@@ -12,7 +12,7 @@ import {
 import {
   beerCssFontSanitizerPlugin,
   sanitizeBeerCssFonts,
-} from "../src/vite.ts";
+} from "../src/core/vitePlugin.ts";
 
 describe("toolkit-ui DOM入力判定・フォントサニタイザ・自動更新制御", () => {
   test("公開ビルド済み BarTitle.svelte が flow 配置でも is-wco と OS 退避 padding を保持する", () => {

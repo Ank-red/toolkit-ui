@@ -1,19 +1,20 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
+    "playground/main.ts",
     "scripts/*.ts",
-    "src/core/changelogGroup.ts",
     "src/core/tauriWindow.ts",
-    "src/core/themeControl.ts",
-    "src/core/types.ts",
-    "src/core/updater.ts",
+    "src/core/vitePlugin.ts",
     "src/index.ts",
     "src/svelte.ts",
-    "src/titlebar.ts",
-    "src/vite.ts",
     "tests/**/*.test.ts"
   ],
-  "project": ["scripts/**/*.ts", "src/**/*.{ts,svelte}", "tests/**/*.ts"],
+  "project": [
+    "playground/**/*.{ts,svelte}",
+    "scripts/**/*.ts",
+    "src/**/*.{ts,svelte}",
+    "tests/**/*.ts"
+  ],
   "ignoreDependencies": ["svelte-check"],
   "ignoreExportsUsedInFile": {
     "interface": true,

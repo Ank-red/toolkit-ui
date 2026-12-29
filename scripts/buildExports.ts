@@ -52,6 +52,9 @@ const SVELTE_COMPONENT_SPECS: readonly SvelteComponentExportSpec[] = [
 ];
 
 const SVELTE_ENTRY_EXTRA_DTS = `export type { RunViewTransitionOptions } from "./core/viewTransition.js";
+export declare function mountTitlebar(
+  options: MountTitlebarOptions,
+): MountedTitlebar;
 export declare function runViewTransition(
   update: () => void,
   options?: RunViewTransitionOptions,
@@ -65,6 +68,8 @@ export type {
   CaptionControlsVisibility,
   FieldDropdownOption,
   FieldDropdownValue,
+  MountedTitlebar,
+  MountTitlebarOptions,
   ResolvedColorMode,
   RuntimePlatform,
   SettingsCategoryItem,
@@ -101,7 +106,9 @@ export async function buildToolkitUiExports(
       compiler: { compile, compileModule },
       componentSpecs: SVELTE_COMPONENT_SPECS,
       propsSourceModule: "core/svelteComponentProps",
+      svelteEntryExtraTypeImports: ["MountedTitlebar", "MountTitlebarOptions"],
       svelteEntryExtraDts: SVELTE_ENTRY_EXTRA_DTS,
+      excludedFiles: new Set(),
       copyCssFiles: true,
     },
     options,

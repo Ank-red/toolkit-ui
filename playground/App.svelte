@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import BarTitle from "./components/BarTitle.svelte";
-  import SettingsAboutPanel from "./components/SettingsAboutPanel.svelte";
-  import SettingsDialog from "./components/SettingsDialog.svelte";
+  import BarTitle from "../src/components/BarTitle.svelte";
+  import SettingsAboutPanel from "../src/components/SettingsAboutPanel.svelte";
+  import SettingsDialog from "../src/components/SettingsDialog.svelte";
   import type {
     SettingsCategoryItem,
     SettingsChangelogRelease,
@@ -14,7 +14,7 @@
     TitlebarMenu,
     TitlebarPosition,
     TitlebarWindowAdapter,
-  } from "./core/types.ts";
+  } from "../src/core/types.ts";
 
   type SimMode = "tauri" | "wco-right" | "wco-left" | "browser";
 

@@ -1,4 +1,3 @@
-export { mountTitlebar } from "./mountTitlebar.js";
 export {
   buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,
@@ -22,7 +21,14 @@ export {
   isTauriRuntime,
   isWindowControlsOverlayActive,
   observeWindowControlsOverlay,
+  type RuntimeLikeWindow,
+  type WcoLikeNavigator,
 } from "./core/runtimeEnv.js";
+export {
+  resolveActiveSettingsCategory,
+  sanitizeExternalUrl,
+  SETTINGS_DIALOG_BREAKPOINT_PX,
+} from "./core/settingsDialog.js";
 export {
   readStorageBoolean,
   readStorageJson,
@@ -32,11 +38,6 @@ export {
   writeStorageJson,
   writeStorageString,
 } from "./core/storage.js";
-export {
-  resolveActiveSettingsCategory,
-  sanitizeExternalUrl,
-  SETTINGS_DIALOG_BREAKPOINT_PX,
-} from "./core/settingsDialog.js";
 export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
@@ -69,10 +70,6 @@ export {
   matchesMenuShortcut,
   type ShortcutKeyEventLike,
 } from "./core/titlebarMenu.js";
-export {
-  runViewTransition,
-  type RunViewTransitionOptions,
-} from "./core/viewTransition.js";
 export type {
   CaptionControlsVisibility,
   FieldDropdownOption,
@@ -99,3 +96,32 @@ export type {
   TitlebarVisibility,
   TitlebarWindowAdapter,
 } from "./core/types.js";
+export {
+  ALLOWED_RELEASE_DOWNLOAD_HOSTS,
+  classifyVersionUpgrade,
+  compareReleaseSemver,
+  createUpdateController,
+  formatByteSize,
+  isValidUpdateChannel,
+  parseSemverTag,
+  selectUpdateEndpointsFromReleases,
+  UPDATE_CHANNEL_OPTIONS,
+  validateReleaseDownloadUrl,
+  type AvailableUpdateCandidate,
+  type CreateUpdateControllerOptions,
+  type ParsedSemver,
+  type SelectedUpdateEndpoints,
+  type UpdateBackendCheckResult,
+  type UpdateChannel,
+  type UpdateChannelOption,
+  type UpdateCheckOutcome,
+  type UpdateCheckSummary,
+  type UpdateController,
+  type UpdateProgressPayload,
+  type UpdateScope,
+  type UpdateStorageAdapter,
+} from "./core/updater.js";
+export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.js";

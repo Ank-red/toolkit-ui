@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { mountTitlebar } from "../src/mountTitlebar.ts";
+import { registerSvelteRunesTestLoader } from "@ankred/toolkit-dev/testing";
+import { compileModule } from "svelte/compiler";
+
+registerSvelteRunesTestLoader(compileModule);
+
+const { mountTitlebar } = await import("../src/svelte.ts");
 
 describe("mountTitlebar", () => {
   test("SSR 等の非 DOM 環境（document 不在時）では例外を投げず無操作ハンドルを返す", () => {

@@ -1,4 +1,5 @@
 import type { Component } from "svelte";
+import type { MountedTitlebar, MountTitlebarOptions } from "./core/types.js";
 import type {
   BarTitleProps,
   FieldDropdownProps,
@@ -31,6 +32,9 @@ export declare const SettingsAboutPanel: Component<SettingsAboutPanelProps>;
 export declare const SettingsUpdatePanel: Component<SettingsUpdatePanelProps>;
 
 export type { RunViewTransitionOptions } from "./core/viewTransition.js";
+export declare function mountTitlebar(
+  options: MountTitlebarOptions,
+): MountedTitlebar;
 export declare function runViewTransition(
   update: () => void,
   options?: RunViewTransitionOptions,
@@ -44,6 +48,8 @@ export type {
   CaptionControlsVisibility,
   FieldDropdownOption,
   FieldDropdownValue,
+  MountedTitlebar,
+  MountTitlebarOptions,
   ResolvedColorMode,
   RuntimePlatform,
   SettingsCategoryItem,

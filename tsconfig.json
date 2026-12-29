@@ -28,6 +28,9 @@
     "verbatimModuleSyntax": true
   },
   "include": [
+    "playground/**/*.d.ts",
+    "playground/**/*.svelte",
+    "playground/**/*.ts",
     "scripts/**/*.d.ts",
     "scripts/**/*.ts",
     "src/**/*.d.ts",

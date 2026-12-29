@@ -118,7 +118,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PRERELEASE_MODE: ${{ inputs.prerelease || 'auto' }}
         run: >-
-          bunx @ankred/toolkit-dev@latest ci-release --npm --crates
+          bunx @ankred/toolkit-dev ci-release --npm --crates
           --prerelease "$PRERELEASE_MODE"
 
       - name: Authenticate with crates.io (OIDC Trusted Publishing)
@@ -130,4 +130,4 @@ jobs:
         if: steps.prepare.outputs.should_publish_crates == 'true'
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: bunx @ankred/toolkit-dev@latest ci-release --publish-crates-only
+        run: bunx @ankred/toolkit-dev ci-release --publish-crates-only

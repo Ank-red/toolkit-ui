@@ -4,6 +4,7 @@
 
 ### ✨ 追加
 
+- 背景クリックで閉じられる汎用モーダルダイアログを追加し設定画面の背景閉鎖を修正 ([`0ebfe3c`](https://github.com/Ank-red/toolkit-ui/commit/0ebfe3c))
 - デスクトップ自動更新基盤と3チャンネル更新パネルおよび汎用選択部品を追加 ([`f3cd028`](https://github.com/Ank-red/toolkit-ui/commit/f3cd028))
 
 ### 🛠️ 変更・改善

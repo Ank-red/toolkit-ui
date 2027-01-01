@@ -1,3 +1,10 @@
+/**
+ * `@ankred/toolkit-ui` コア公開エントリ
+ *
+ * @deprecated 本パッケージは非推奨です。後継の `aquarim` (https://github.com/Ank-red/aquarim)
+ *   へ移行してください。
+ * @packageDocumentation
+ */
 export {
   buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,

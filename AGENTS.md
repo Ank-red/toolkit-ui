@@ -11,6 +11,8 @@
 
 ## 2. プロジェクト概要・構成
 
+> **非推奨（Deprecated）**: 本パッケージ（`@ankred/toolkit-ui` / Rust `toolkit-ui`）は非推奨となり、後継の汎用 UI ライブラリ [`aquarim`](https://github.com/Ank-red/aquarim) へ移行しました。新規アプリへの導入や新規コンポーネント追加は行わず、既存アプリの移行期間中の保守のみを対象とします。
+
 **ANKRED Toolkit UI (`@ankred/toolkit-ui` / Rust `toolkit-ui`)** は、Tauri v2 デスクトップアプリ・PWA（Window Controls Overlay）・通常ブラウザで共通利用できる BeerCSS v5 + Svelte 5 / TypeScript UI 基盤および Tauri v2 自動更新セキュリティ補助クレートのハイブリッドパッケージ（Public / `MPL-2.0`）。利用者向けガイド・API 概要は [`README.md`](./README.md) を参照。
 
 - `src/index.ts` / `src/svelte.ts`: 公開ルート（純粋 TS コア一式）および Svelte 5 UI 公開窓口

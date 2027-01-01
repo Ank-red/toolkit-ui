@@ -22,7 +22,11 @@ export interface TitlebarMountOptions {
   /** 内蔵テーマの永続化キー */
   readonly themeStorageKey?: string;
 }
-/** 汎用アプリタイトルバーの実行環境・ウィンドウ状態・メニュー開閉・内蔵テーマを管理する Runes 状態クラス */
+/**
+ * 汎用アプリタイトルバーの実行環境・ウィンドウ状態・メニュー開閉・内蔵テーマを管理する Runes 状態クラス
+ *
+ * @deprecated 後継の `aquarim/svelte` (`TitlebarState`) へ移行してください。
+ */
 export declare class TitlebarState {
   /** Tauri デスクトップランタイム上で動作しているかどうか */
   isTauri: boolean;

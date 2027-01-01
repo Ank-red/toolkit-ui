@@ -2,7 +2,7 @@
   "name": "@ankred/toolkit-ui",
   "version": "1.4.0",
   "private": false,
-  "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
+  "description": "[非推奨: aquarim へ移行してください] ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
   "homepage": "https://github.com/Ank-red/toolkit-ui",
   "bugs": {
     "url": "https://github.com/Ank-red/toolkit-ui/issues"
@@ -91,6 +91,7 @@
     }
   },
   "appTitle": "ANKRED Toolkit UI",
+  "deprecated": "非推奨: 後継の汎用 UI ライブラリ aquarim (https://github.com/Ank-red/aquarim) へ移行してください。",
   "toolkitDev": {
     "release": {
       "changelogFile": "README/CHANGELOG.md"

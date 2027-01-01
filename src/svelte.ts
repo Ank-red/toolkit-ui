@@ -1,3 +1,11 @@
+/**
+ * `@ankred/toolkit-ui/svelte` Svelte 5 UI 公開エントリ
+ *
+ * @deprecated 本パッケージは非推奨です。後継の `aquarim/svelte`
+ *   (https://github.com/Ank-red/aquarim) へ移行してください。
+ * @packageDocumentation
+ */
+
 import { flushSync, mount, unmount } from "svelte";
 import BarTitle from "./components/BarTitle.svelte";
 import type {
@@ -62,6 +70,7 @@ export {
  *
  * SSR などの非 DOM 環境（`document` 不在時）では例外を投げず無操作ハンドルを返す。
  *
+ * @deprecated 後継の `aquarim/svelte` (`mountTitlebar` / `BarTitle`) へ移行してください。
  * @param options タイトルバー設定とマウント先オプション
  * @returns 動的更新（update）および破棄（destroy）を行うハンドル
  */
@@ -111,7 +120,11 @@ export function mountTitlebar(options: MountTitlebarOptions): MountedTitlebar {
   };
 }
 
-/** Svelte 5 の `flushSync()` を既定連携して画面切替を View Transitions API で実行する */
+/**
+ * Svelte 5 の `flushSync()` を既定連携して画面切替を View Transitions API で実行する
+ *
+ * @deprecated 後継の `aquarim/svelte` (`runViewTransition`) へ移行してください。
+ */
 export function runViewTransition(
   update: () => void,
   options?: RunViewTransitionOptions,

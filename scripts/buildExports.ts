@@ -23,44 +23,46 @@ const SVELTE_COMPONENT_SPECS: readonly SvelteComponentExportSpec[] = [
     name: "BarTitle",
     propsName: "BarTitleProps",
     description:
-      "Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー",
+      "[非推奨: aquarim/svelte の BarTitle へ移行してください] Tauri / PWA Window Controls Overlay / 通常ブラウザ対応の汎用アプリタイトルバー",
   },
   {
     name: "Dialog",
     propsName: "DialogProps",
     description:
-      "背景クリック閉じ・Escape 制御・サイズ切替・狭幅全画面化を備えた汎用モーダルダイアログ",
+      "[非推奨: aquarim/svelte の Dialog へ移行してください] 背景クリック閉じ・Escape 制御・サイズ切替・狭幅全画面化を備えた汎用モーダルダイアログ",
   },
   {
     name: "FieldDropdown",
     propsName: "FieldDropdownProps",
     description:
-      "ダイアログ内クリップを回避するポータル対応の BeerCSS v5 カスタムドロップダウン",
+      "[非推奨: aquarim/svelte の Select へ移行してください] ダイアログ内クリップを回避するポータル対応の BeerCSS v5 カスタムドロップダウン",
   },
   {
     name: "SettingsDialog",
     propsName: "SettingsDialogProps",
     description:
-      "単一 DOM 構造で PC 2 ペイン／モバイル 1 画面遷移を切り替える共通設定ダイアログ",
+      "[非推奨: aquarim/svelte の SettingsDialog へ移行してください] 単一 DOM 構造で PC 2 ペイン／モバイル 1 画面遷移を切り替える共通設定ダイアログ",
   },
   {
     name: "SettingsAboutPanel",
     propsName: "SettingsAboutPanelProps",
     description:
-      "アプリ名・バージョン・ライセンス・変更履歴を表示する共通ソフトウェア情報パネル",
+      "[非推奨: aquarim/svelte の AboutPanel へ移行してください] アプリ名・バージョン・ライセンス・変更履歴を表示する共通ソフトウェア情報パネル",
   },
   {
     name: "SettingsUpdatePanel",
     propsName: "SettingsUpdatePanelProps",
     description:
-      "安定版・プレリリース版・LTS 版の 3 チャンネルに対応した共通ソフトウェア更新パネル",
+      "[非推奨: aquarim/svelte の UpdatePanel へ移行してください] 安定版・プレリリース版・LTS 版の 3 チャンネルに対応した共通ソフトウェア更新パネル",
   },
 ];
 
 const SVELTE_ENTRY_EXTRA_DTS = `export type { RunViewTransitionOptions } from "./core/viewTransition.js";
+/** @deprecated 後継の aquarim/svelte (mountTitlebar / BarTitle) へ移行してください。 */
 export declare function mountTitlebar(
   options: MountTitlebarOptions,
 ): MountedTitlebar;
+/** @deprecated 後継の aquarim/svelte (runViewTransition) へ移行してください。 */
 export declare function runViewTransition(
   update: () => void,
   options?: RunViewTransitionOptions,

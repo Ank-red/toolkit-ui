@@ -17,7 +17,11 @@ import type {
   UpdateScope,
 } from "./updater.ts";
 
-/** BarTitle コンポーネントが受け取る Props */
+/**
+ * BarTitle コンポーネントが受け取る Props
+ *
+ * @deprecated 後継の `aquarim/svelte` (`BarTitleProps`) へ移行してください。
+ */
 export interface BarTitleProps extends TitlebarOptions {
   /** 左側領域の先頭に追加する任意スニペット */
   readonly leading?: Snippet;
@@ -27,7 +31,11 @@ export interface BarTitleProps extends TitlebarOptions {
   readonly trailing?: Snippet;
 }
 
-/** Dialog コンポーネントが受け取る Props */
+/**
+ * Dialog コンポーネントが受け取る Props
+ *
+ * @deprecated 後継の `aquarim/svelte` (`DialogProps`) へ移行してください。
+ */
 export interface DialogProps {
   /** ダイアログの開閉状態（双方向バインド対応、既定: `false`） */
   open?: boolean;
@@ -67,7 +75,11 @@ export interface DialogProps {
   readonly footer?: Snippet;
 }
 
-/** SettingsDialog コンポーネントが受け取る Props */
+/**
+ * SettingsDialog コンポーネントが受け取る Props
+ *
+ * @deprecated 後継の `aquarim/svelte` (`SettingsDialogProps`) へ移行してください。
+ */
 export interface SettingsDialogProps {
   /** ダイアログの開閉状態（双方向バインド対応、既定: `false`） */
   open?: boolean;
@@ -87,7 +99,11 @@ export interface SettingsDialogProps {
   readonly headerActions?: Snippet;
 }
 
-/** SettingsAboutPanel コンポーネントが受け取る Props */
+/**
+ * SettingsAboutPanel コンポーネントが受け取る Props
+ *
+ * @deprecated 後継の `aquarim/svelte` (`AboutPanelProps`) へ移行してください。
+ */
 export interface SettingsAboutPanelProps {
   /** アプリケーション表示名 */
   readonly appName: string;
@@ -123,7 +139,11 @@ export interface SettingsAboutPanelProps {
   readonly updateSection?: Snippet;
 }
 
-/** FieldDropdown コンポーネントが受け取る Props */
+/**
+ * FieldDropdown コンポーネントが受け取る Props
+ *
+ * @deprecated 後継の `aquarim/svelte` (`SelectProps`) へ移行してください。
+ */
 export interface FieldDropdownProps {
   /** 現在選択されている値（双方向バインド対応） */
   value: FieldDropdownValue;
@@ -141,7 +161,11 @@ export interface FieldDropdownProps {
   readonly onchange?: (value: FieldDropdownValue) => void;
 }
 
-/** SettingsUpdatePanel コンポーネントが受け取る Props */
+/**
+ * SettingsUpdatePanel コンポーネントが受け取る Props
+ *
+ * @deprecated 後継の `aquarim/svelte` (`UpdatePanelProps`) へ移行してください。
+ */
 export interface SettingsUpdatePanelProps {
   /** 現在のアプリバージョン文字列 */
   readonly currentVersion: string;

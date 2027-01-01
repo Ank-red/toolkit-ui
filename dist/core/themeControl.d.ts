@@ -56,7 +56,11 @@ export declare function applyBeerCssColorMode(
  * @param hexColor `#RRGGBB` 形式のカラー文字列
  */
 export declare function applyBeerCssThemeColor(hexColor: string): void;
-/** BeerCSS v5 標準テーマの復元・永続化・システム追従を一元管理するクラス */
+/**
+ * BeerCSS v5 標準テーマの復元・永続化・システム追従を一元管理するクラス
+ *
+ * @deprecated 後継の `aquarim` (`ThemeController` / `ThemeState`) へ移行してください。
+ */
 export declare class ThemeController {
   private readonly storageKey;
   private readonly defaultMode;

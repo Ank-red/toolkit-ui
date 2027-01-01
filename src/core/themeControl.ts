@@ -138,7 +138,11 @@ function readSystemPrefersDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-/** BeerCSS v5 標準テーマの復元・永続化・システム追従を一元管理するクラス */
+/**
+ * BeerCSS v5 標準テーマの復元・永続化・システム追従を一元管理するクラス
+ *
+ * @deprecated 後継の `aquarim` (`ThemeController` / `ThemeState`) へ移行してください。
+ */
 export class ThemeController {
   private readonly storageKey: string;
   private readonly defaultMode: ThemeMode;

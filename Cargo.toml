@@ -7,7 +7,7 @@ authors = ["ANKRED"]
 license = "MPL-2.0"
 repository = "https://github.com/Ank-red/toolkit-ui"
 readme = "README.md"
-description = "ANKRED 共通 UI・Tauri v2 自動更新セキュリティ検証・進捗・署名鍵選択クレート"
+description = "[非推奨 / Deprecated] ANKRED 共通 UI・Tauri v2 自動更新セキュリティ検証・進捗・署名鍵選択クレート"
 include = ["src/rust/**", "Cargo.toml", "README.md", "LICENSE*"]
 
 [lib]

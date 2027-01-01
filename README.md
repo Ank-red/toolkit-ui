@@ -1,4 +1,8 @@
-# ANKRED Toolkit UI (`@ankred/toolkit-ui`)
+# ANKRED Toolkit UI (`@ankred/toolkit-ui`) — 非推奨 (Deprecated)
+
+> [!WARNING]
+> **本ライブラリは非推奨（Deprecated）となりました。**
+> 新規プロジェクトおよび既存アプリケーションの UI 基盤には、BeerCSS 依存を撤廃し Material 3 カラートークンと自律構造レイアウト基盤 Tect を統合した後継ライブラリ **[`aquarim`](https://github.com/Ank-red/aquarim)** を使用してください。本リポジトリは既存利用アプリの移行期間中の保守のみを行います。
 
 Tauri v2 デスクトップアプリ、PWA（Window Controls Overlay）、通常ブラウザのすべてで共通利用できる **BeerCSS v5 ベース** の汎用 UI コンポーネント・ユーティリティ基盤です。
 

@@ -597,7 +597,11 @@ function createChannelStorageAccessors(
   return { getChannel, writeStoredChannel };
 }
 
-/** 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する */
+/**
+ * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
+ *
+ * @deprecated 後継の `aquarim` (`createUpdateController`) へ移行してください。
+ */
 export function createUpdateController(
   options: CreateUpdateControllerOptions,
 ): UpdateController {

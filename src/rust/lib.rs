@@ -9,6 +9,7 @@
 //! Windows NSIS パッシブ更新引数判定を提供する。
 
 #![deprecated(
+    since = "1.4.0",
     note = "toolkit-ui は非推奨となりました。後継の UI ライブラリ aquarim (https://github.com/Ank-red/aquarim) へ移行してください。"
 )]
 #![cfg_attr(test, allow(deprecated))]

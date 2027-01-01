@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import BarTitle from "./components/BarTitle.svelte";
-  import SettingsAboutPanel from "./components/SettingsAboutPanel.svelte";
-  import SettingsDialog from "./components/SettingsDialog.svelte";
+  import BarTitle from "../src/components/BarTitle.svelte";
+  import Dialog from "../src/components/Dialog.svelte";
+  import SettingsAboutPanel from "../src/components/SettingsAboutPanel.svelte";
+  import SettingsDialog from "../src/components/SettingsDialog.svelte";
   import type {
     SettingsCategoryItem,
     SettingsChangelogRelease,
@@ -14,7 +15,7 @@
     TitlebarMenu,
     TitlebarPosition,
     TitlebarWindowAdapter,
-  } from "./core/types.ts";
+  } from "../src/core/types.ts";
 
   type SimMode = "tauri" | "wco-right" | "wco-left" | "browser";
 
@@ -25,6 +26,8 @@
   let isMaximizedSim = $state<boolean>(false);
   let settingsOpen = $state<boolean>(false);
   let activeCategoryId = $state<string>("");
+  let confirmDialogOpen = $state<boolean>(false);
+  let confirmDialogBusy = $state<boolean>(false);
   let lastEvent = $state<string>("準備完了");
   let activeView = $state<"overview" | "editor" | "settings">("overview");
   let themeMode = $state<ThemeMode>("dark");
@@ -414,6 +417,18 @@
                 <i>settings</i>
                 <span>設定ダイアログ</span>
               </button>
+              <button
+                type="button"
+                class="border"
+                onclick={() => {
+                  confirmDialogBusy = false;
+                  confirmDialogOpen = true;
+                  lastEvent = "汎用ダイアログを開いた";
+                }}
+              >
+                <i>open_in_new</i>
+                <span>汎用ダイアログ</span>
+              </button>
             </nav>
           </div>
         </div>
@@ -536,3 +551,48 @@
     {/if}
   {/snippet}
 </SettingsDialog>
+
+<Dialog
+  bind:open={confirmDialogOpen}
+  title="汎用ダイアログ検証"
+  icon="tune"
+  size="sm"
+  dismissible={!confirmDialogBusy}
+  onClose={() => {
+    lastEvent = "汎用ダイアログを閉じた";
+  }}
+>
+  <p class="no-margin">
+    背景クリック・Escape キー・閉じるボタンで閉じられる汎用モーダルです。
+    処理中ロックを切り替えると閉鎖抑止も検証できます。
+  </p>
+  <label class="checkbox">
+    <input type="checkbox" bind:checked={confirmDialogBusy} />
+    <span>処理中ロック（閉鎖を抑止）</span>
+  </label>
+
+  {#snippet footer()}
+    <button
+      type="button"
+      class="border small"
+      disabled={confirmDialogBusy}
+      onclick={() => {
+        confirmDialogOpen = false;
+        lastEvent = "汎用ダイアログをキャンセルした";
+      }}
+    >
+      キャンセル
+    </button>
+    <button
+      type="button"
+      class="primary small"
+      disabled={confirmDialogBusy}
+      onclick={() => {
+        confirmDialogOpen = false;
+        lastEvent = "汎用ダイアログを確定した";
+      }}
+    >
+      確定
+    </button>
+  {/snippet}
+</Dialog>

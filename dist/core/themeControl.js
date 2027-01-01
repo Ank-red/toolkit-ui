@@ -1,3 +1,4 @@
+import { readStorageString, writeStorageString } from "./storage.js";
 export const DEFAULT_THEME_STORAGE_KEY = "ankred_toolkit_ui_theme_mode";
 export function isValidThemeMode(value) {
   return value === "light" || value === "dark" || value === "system";
@@ -101,16 +102,14 @@ export class ThemeController {
     return resolveColorMode(this.currentMode, readSystemPrefersDark());
   }
   restore() {
-    try {
-      const saved =
-        typeof localStorage !== "undefined"
-          ? localStorage.getItem(this.storageKey)
-          : null;
-      if (isValidThemeMode(saved)) {
-        this.currentMode =
-          !this.allowSystem && saved === "system" ? this.defaultMode : saved;
-      }
-    } catch {}
+    const saved = readStorageString(this.storageKey);
+    if (isValidThemeMode(saved) || saved === "auto") {
+      const normalized = normalizeThemeMode(saved, this.defaultMode);
+      this.currentMode =
+        !this.allowSystem && normalized === "system"
+          ? this.defaultMode
+          : normalized;
+    }
     applyBeerCssColorMode(this.resolved);
     return this.currentMode;
   }
@@ -120,11 +119,7 @@ export class ThemeController {
     this.currentMode = normalized;
     const nextResolved = this.resolved;
     applyBeerCssColorMode(nextResolved);
-    try {
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem(this.storageKey, normalized);
-      }
-    } catch {}
+    writeStorageString(this.storageKey, normalized);
     return nextResolved;
   }
   cycle() {

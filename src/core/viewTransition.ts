@@ -1,5 +1,4 @@
-/** View Transitions API による画面切替トランジション共通ヘルパー */
-import { flushSync } from "svelte";
+/** View Transitions API による画面切替トランジション共通ヘルパー（Svelte 非依存） */
 
 interface ViewTransitionDocument {
   startViewTransition?: (update: () => void) => unknown;
@@ -9,6 +8,8 @@ interface ViewTransitionDocument {
 export interface RunViewTransitionOptions {
   /** アプリ設定で動きを減らしている場合は `true` */
   readonly reduceMotion?: boolean;
+  /** `update()` 実行直後に DOM を同期確定させるコールバック（Svelte の `flushSync` 等） */
+  readonly onFlush?: () => void;
 }
 
 /**
@@ -39,9 +40,8 @@ export function runViewTransition(
     return;
   }
 
-  // 新しい画面の DOM を確定させてからスナップショットを取らせる
   doc.startViewTransition(() => {
     update();
-    flushSync();
+    options?.onFlush?.();
   });
 }

@@ -43,7 +43,11 @@ function isDragExcludedTarget(target: EventTarget | null): boolean {
   );
 }
 
-/** 汎用アプリタイトルバーの実行環境・ウィンドウ状態・メニュー開閉・内蔵テーマを管理する Runes 状態クラス */
+/**
+ * 汎用アプリタイトルバーの実行環境・ウィンドウ状態・メニュー開閉・内蔵テーマを管理する Runes 状態クラス
+ *
+ * @deprecated 後継の `aquarim/svelte` (`TitlebarState`) へ移行してください。
+ */
 export class TitlebarState {
   /** Tauri デスクトップランタイム上で動作しているかどうか */
   isTauri = $state<boolean>(false);

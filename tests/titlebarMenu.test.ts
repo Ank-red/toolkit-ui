@@ -213,4 +213,62 @@ describe("titlebarMenu", () => {
     state.close();
     expect(state.openMenuId).toBeNull();
   });
+
+  test("メニュー項目のキーボードショートカット照合と入力欄フォーカス保護", async () => {
+    const { findMatchingMenuShortcutItem, matchesMenuShortcut } =
+      await import("../src/core/titlebarMenu.ts");
+    let saved = 0;
+    const menus = [
+      {
+        id: "file",
+        label: "ファイル",
+        items: [
+          {
+            id: "save",
+            label: "保存",
+            shortcut: "Ctrl+S",
+            onSelect: () => {
+              saved += 1;
+            },
+          },
+          {
+            id: "search",
+            label: "検索",
+            shortcut: "/",
+            onSelect: () => {},
+          },
+        ],
+      },
+    ];
+
+    expect(matchesMenuShortcut({ key: "s", ctrlKey: true }, "Ctrl+S")).toBe(
+      true,
+    );
+    expect(matchesMenuShortcut({ key: "S", metaKey: true }, "Ctrl+S")).toBe(
+      true,
+    );
+    expect(
+      matchesMenuShortcut(
+        { key: "s", ctrlKey: true, isComposing: true },
+        "Ctrl+S",
+      ),
+    ).toBe(false);
+    expect(
+      matchesMenuShortcut(
+        {
+          key: "/",
+          target: { tagName: "INPUT" } as unknown as EventTarget,
+        },
+        "/",
+      ),
+    ).toBe(false);
+
+    const hit = findMatchingMenuShortcutItem(menus, {
+      key: "s",
+      ctrlKey: true,
+    });
+    expect(hit?.id).toBe("save");
+    hit?.onSelect?.();
+    expect(saved).toBe(1);
+  });
 });

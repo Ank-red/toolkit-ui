@@ -1,7 +1,9 @@
 /** タイトルバーのドロップダウンメニュー開閉・キーボード移動・項目解決ロジック */
+import { isEditableTarget } from "./domInput.ts";
 import type {
   TitlebarMenu,
   TitlebarMenuEntry,
+  TitlebarMenuItem,
   TitlebarMenuSeparator,
 } from "./types.ts";
 
@@ -254,4 +256,122 @@ export function resolveDropdownKeyAction(
     default:
       return null;
   }
+}
+
+/** ショートカット判定に必要な最小 KeyboardEvent 形状 */
+export interface ShortcutKeyEventLike {
+  readonly key: string;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  readonly shiftKey?: boolean;
+  readonly altKey?: boolean;
+  readonly isComposing?: boolean;
+  readonly repeat?: boolean;
+  readonly target?: EventTarget | null;
+}
+
+function normalizeShortcutKeyToken(rawKey: string): string {
+  const lower = rawKey.trim().toLowerCase();
+  if (lower === "esc") return "escape";
+  if (lower === "space" || lower === "spacebar") return " ";
+  if (lower === "del") return "delete";
+  if (lower === "plus") return "+";
+  return lower;
+}
+
+const PRIMARY_MOD_TOKENS: ReadonlySet<string> = new Set([
+  "ctrl",
+  "control",
+  "cmd",
+  "command",
+  "meta",
+  "mod",
+]);
+
+interface ParsedShortcutSpec {
+  readonly primaryMod: boolean;
+  readonly alt: boolean;
+  readonly shift: boolean;
+  readonly key: string;
+}
+
+function parseShortcutSpec(shortcut: string): ParsedShortcutSpec | null {
+  const tokens = shortcut
+    .trim()
+    .split("+")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  if (tokens.length === 0) return null;
+
+  let primaryMod = false;
+  let alt = false;
+  let shift = false;
+  let key = "";
+
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (PRIMARY_MOD_TOKENS.has(lower)) {
+      primaryMod = true;
+    } else if (lower === "alt" || lower === "option") {
+      alt = true;
+    } else if (lower === "shift") {
+      shift = true;
+    } else {
+      key = normalizeShortcutKeyToken(token);
+    }
+  }
+
+  return key ? { primaryMod, alt, shift, key } : null;
+}
+
+/**
+ * キーボードイベントがメニューショートカット表記（例: `"Ctrl+S"`, `"Ctrl+,"`, `"Ctrl+Shift+P"`,
+ * `"F1"`）と一致するか判定する
+ *
+ * `"Ctrl"` 指定は Windows / Linux の `ctrlKey` と macOS の `metaKey` の双方にマッチする。
+ */
+export function matchesMenuShortcut(
+  event: ShortcutKeyEventLike,
+  shortcut: string,
+): boolean {
+  if (event.isComposing || event.repeat) return false;
+  const spec = parseShortcutSpec(shortcut);
+  if (!spec) return false;
+
+  const hasPrimaryMod = Boolean(event.ctrlKey || event.metaKey);
+  if (
+    hasPrimaryMod !== spec.primaryMod ||
+    Boolean(event.altKey) !== spec.alt ||
+    Boolean(event.shiftKey) !== spec.shift
+  ) {
+    return false;
+  }
+
+  // 修飾キーなしの単キーショートカット（"/" 等）は入力欄フォーカス中の誤発火を遮断する
+  if (!spec.primaryMod && !spec.alt && isEditableTarget(event.target ?? null)) {
+    return false;
+  }
+
+  const actualKey =
+    event.key === " " ? " " : normalizeShortcutKeyToken(event.key);
+  return actualKey === spec.key;
+}
+
+/** 有効なメニュー定義配列からキーボードイベントに合致する最初のメニュー項目を検索する */
+export function findMatchingMenuShortcutItem(
+  menus: readonly TitlebarMenu[],
+  event: ShortcutKeyEventLike,
+): TitlebarMenuItem | null {
+  for (const menu of menus) {
+    if (menu.disabled) continue;
+    for (const entry of menu.items) {
+      if (isMenuSeparator(entry) || entry.disabled || !entry.shortcut) {
+        continue;
+      }
+      if (entry.onSelect && matchesMenuShortcut(event, entry.shortcut)) {
+        return entry;
+      }
+    }
+  }
+  return null;
 }

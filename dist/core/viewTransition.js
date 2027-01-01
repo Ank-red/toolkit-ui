@@ -1,4 +1,3 @@
-import { flushSync } from "svelte";
 export function runViewTransition(update, options) {
   const doc = typeof document === "undefined" ? undefined : document;
   const prefersReducedMotion =
@@ -15,6 +14,6 @@ export function runViewTransition(update, options) {
   }
   doc.startViewTransition(() => {
     update();
-    flushSync();
+    options?.onFlush?.();
   });
 }

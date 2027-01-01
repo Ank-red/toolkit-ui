@@ -1,8 +1,8 @@
 {
   "name": "@ankred/toolkit-ui",
-  "version": "1.3.2-pre.1",
+  "version": "1.4.0",
   "private": false,
-  "description": "ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
+  "description": "[非推奨: aquarim へ移行してください] ANKRED 共通 BeerCSS UI コンポーネント・アプリタイトルバー基盤",
   "homepage": "https://github.com/Ank-red/toolkit-ui",
   "bugs": {
     "url": "https://github.com/Ank-red/toolkit-ui/issues"
@@ -35,13 +35,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js",
       "default": "./dist/index.js"
-    },
-    "./titlebar": {
-      "types": "./dist/titlebar.d.ts",
-      "svelte": "./dist/titlebar.js",
-      "default": "./dist/titlebar.js"
     },
     "./svelte": {
       "types": "./dist/svelte.d.ts",
@@ -52,25 +46,9 @@
       "types": "./dist/core/tauriWindow.d.ts",
       "default": "./dist/core/tauriWindow.js"
     },
-    "./theme": {
-      "types": "./dist/core/themeControl.d.ts",
-      "default": "./dist/core/themeControl.js"
-    },
-    "./changelog": {
-      "types": "./dist/core/changelogGroup.d.ts",
-      "default": "./dist/core/changelogGroup.js"
-    },
-    "./types": {
-      "types": "./dist/core/types.d.ts",
-      "default": "./dist/core/types.js"
-    },
-    "./updater": {
-      "types": "./dist/core/updater.d.ts",
-      "default": "./dist/core/updater.js"
-    },
     "./vite": {
-      "types": "./dist/vite.d.ts",
-      "default": "./dist/vite.js"
+      "types": "./dist/core/vitePlugin.d.ts",
+      "default": "./dist/core/vitePlugin.js"
     },
     "./styles.css": "./dist/styles.css"
   },
@@ -113,6 +91,7 @@
     }
   },
   "appTitle": "ANKRED Toolkit UI",
+  "deprecated": "非推奨: 後継の汎用 UI ライブラリ aquarim (https://github.com/Ank-red/aquarim) へ移行してください。",
   "toolkitDev": {
     "release": {
       "changelogFile": "README/CHANGELOG.md"

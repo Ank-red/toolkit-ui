@@ -4,8 +4,19 @@
  * `@tauri-apps/*` への静的依存を持たず、バックエンド IPC 呼び出しはコールバック注入で受け取る。
  * チャンネル高速切替時の非同期競合は世代番号で破棄し、承認済み `expectedVersion` をそのままインストール層へ渡す。
  */
-/** 更新チャンネル種別 */
-export type UpdateChannel = "stable" | "pre-release";
+/** 更新チャンネル種別（安定版・プレリリース版・LTS 保守版） */
+export type UpdateChannel = "stable" | "pre-release" | "lts";
+/** 更新チャンネル選択肢の表示定義 */
+export interface UpdateChannelOption {
+  readonly value: UpdateChannel;
+  readonly label: string;
+}
+/** 公開デスクトップアプリ標準の 3 更新チャンネル選択肢 */
+export declare const UPDATE_CHANNEL_OPTIONS: readonly UpdateChannelOption[];
+/** 入力値が有効な `UpdateChannel` かどうかを判定する型ガード */
+export declare function isValidUpdateChannel(
+  value: unknown,
+): value is UpdateChannel;
 /** 更新スコープ種別 */
 export type UpdateScope = "same-major" | "major";
 /** パース済み SemVer 構造体 */
@@ -28,6 +39,8 @@ export interface SelectedUpdateEndpoints {
   readonly majorUpgradeEndpoint: string | null;
   readonly majorUpgradeTag: string | null;
   readonly hasAnyChannelRelease: boolean;
+  /** LTS チャンネル選択時に現在メジャーが最新安定版より 2 世代以上古くサポート終了（EOL）状態か */
+  readonly isLtsEol?: boolean;
 }
 /** 承認・適用対象の更新候補（エンドポイントと確認済みバージョンを不可分に保持） */
 export interface AvailableUpdateCandidate {
@@ -42,10 +55,11 @@ export interface UpdateCheckSummary {
   readonly sameMajor: AvailableUpdateCandidate | null;
   readonly majorUpgrade: AvailableUpdateCandidate | null;
 }
-/** `check()` の詳細戻り値（古い世代の応答破棄フラグ付き） */
+/** `check()` の詳細戻り値（古い世代の応答破棄フラグ・LTS EOL 判定付き） */
 export interface UpdateCheckOutcome extends UpdateCheckSummary {
   readonly notice: string;
   readonly stale: boolean;
+  readonly isLtsEol?: boolean;
 }
 /** ダウンロード進捗ペイロード */
 export interface UpdateProgressPayload {
@@ -144,7 +158,11 @@ export declare function selectUpdateEndpointsFromReleases(
 ): SelectedUpdateEndpoints;
 /** バイト数を人間向けの表記（B / KB / MB）へ整形する */
 export declare function formatByteSize(bytes: number): string;
-/** 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する */
+/**
+ * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
+ *
+ * @deprecated 後継の `aquarim` (`createUpdateController`) へ移行してください。
+ */
 export declare function createUpdateController(
   options: CreateUpdateControllerOptions,
 ): UpdateController;

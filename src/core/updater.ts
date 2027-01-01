@@ -7,8 +7,26 @@
 
 import { readStorageString, writeStorageString } from "./storage.ts";
 
-/** 更新チャンネル種別 */
-export type UpdateChannel = "stable" | "pre-release";
+/** 更新チャンネル種別（安定版・プレリリース版・LTS 保守版） */
+export type UpdateChannel = "stable" | "pre-release" | "lts";
+
+/** 更新チャンネル選択肢の表示定義 */
+export interface UpdateChannelOption {
+  readonly value: UpdateChannel;
+  readonly label: string;
+}
+
+/** 公開デスクトップアプリ標準の 3 更新チャンネル選択肢 */
+export const UPDATE_CHANNEL_OPTIONS: readonly UpdateChannelOption[] = [
+  { value: "stable", label: "安定版" },
+  { value: "pre-release", label: "プレリリース版" },
+  { value: "lts", label: "LTS 版" },
+];
+
+/** 入力値が有効な `UpdateChannel` かどうかを判定する型ガード */
+export function isValidUpdateChannel(value: unknown): value is UpdateChannel {
+  return value === "stable" || value === "pre-release" || value === "lts";
+}
 
 /** 更新スコープ種別 */
 export type UpdateScope = "same-major" | "major";
@@ -39,6 +57,8 @@ export interface SelectedUpdateEndpoints {
   readonly majorUpgradeEndpoint: string | null;
   readonly majorUpgradeTag: string | null;
   readonly hasAnyChannelRelease: boolean;
+  /** LTS チャンネル選択時に現在メジャーが最新安定版より 2 世代以上古くサポート終了（EOL）状態か */
+  readonly isLtsEol?: boolean;
 }
 
 /** 承認・適用対象の更新候補（エンドポイントと確認済みバージョンを不可分に保持） */
@@ -56,10 +76,11 @@ export interface UpdateCheckSummary {
   readonly majorUpgrade: AvailableUpdateCandidate | null;
 }
 
-/** `check()` の詳細戻り値（古い世代の応答破棄フラグ付き） */
+/** `check()` の詳細戻り値（古い世代の応答破棄フラグ・LTS EOL 判定付き） */
 export interface UpdateCheckOutcome extends UpdateCheckSummary {
   readonly notice: string;
   readonly stale: boolean;
+  readonly isLtsEol?: boolean;
 }
 
 /** ダウンロード進捗ペイロード */
@@ -251,11 +272,19 @@ function toValidReleaseCandidate(
   item: unknown,
   channel: UpdateChannel,
   allowedHosts: ReadonlySet<string>,
-): { tagName: string; publishedAt: string; endpoint: string } | null {
+): {
+  tagName: string;
+  publishedAt: string;
+  endpoint: string;
+  isPrerelease: boolean;
+} | null {
   if (!item || typeof item !== "object" || Array.isArray(item)) return null;
   const rel = item as GitHubReleaseCandidate;
   if (rel.draft === true) return null;
-  if (channel === "stable" && rel.prerelease === true) return null;
+  const isPrerelease = rel.prerelease === true;
+  if ((channel === "stable" || channel === "lts") && isPrerelease) {
+    return null;
+  }
 
   const tagName = typeof rel.tag_name === "string" ? rel.tag_name.trim() : "";
   if (!tagName) return null;
@@ -276,7 +305,29 @@ function toValidReleaseCandidate(
     publishedAt:
       typeof rel.published_at === "string" ? rel.published_at.trim() : "",
     endpoint: safeUrl,
+    isPrerelease,
   };
+}
+
+function detectLtsEolStatus(
+  candidates: ReadonlyArray<{
+    readonly tagName: string;
+    readonly isPrerelease: boolean;
+  }>,
+  channel: UpdateChannel,
+  currentVersion: string,
+): boolean {
+  if (channel !== "lts") return false;
+  const curSemver = parseSemverTag(currentVersion);
+  if (!curSemver) return false;
+  for (const cand of candidates) {
+    if (cand.isPrerelease) continue;
+    const sem = parseSemverTag(cand.tagName);
+    if (sem && sem.major >= curSemver.major + 2) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** GitHub Releases 一覧 JSON から同一メジャー優先・メジャー引き上げ別エンドポイントを解決する */
@@ -292,6 +343,7 @@ export function selectUpdateEndpointsFromReleases(
     majorUpgradeEndpoint: null,
     majorUpgradeTag: null,
     hasAnyChannelRelease: false,
+    isLtsEol: false,
   };
   if (!Array.isArray(rawReleases)) return empty;
 
@@ -299,6 +351,7 @@ export function selectUpdateEndpointsFromReleases(
     tagName: string;
     publishedAt: string;
     endpoint: string;
+    isPrerelease: boolean;
   }[] = [];
   for (const item of rawReleases) {
     const candidate = toValidReleaseCandidate(item, channel, allowedHosts);
@@ -310,6 +363,8 @@ export function selectUpdateEndpointsFromReleases(
   candidates.sort((a, b) =>
     compareReleaseSemver(b.tagName, a.tagName, b.publishedAt, a.publishedAt),
   );
+
+  const isLtsEol = detectLtsEolStatus(candidates, channel, currentVersion);
 
   let sameMajorEndpoint: string | null = null;
   let sameMajorTag: string | null = null;
@@ -334,6 +389,7 @@ export function selectUpdateEndpointsFromReleases(
     majorUpgradeEndpoint,
     majorUpgradeTag,
     hasAnyChannelRelease: true,
+    isLtsEol,
   };
 }
 
@@ -411,10 +467,17 @@ async function resolveUpdateEndpointPlan(params: {
         options.appVersion,
         allowedHosts,
       );
-      const notice =
-        !selected.hasAnyChannelRelease && channel === "stable"
-          ? "現在、安定版リリースはまだ公開されていません。プレリリース版チャンネルから最新版を確認できます。"
-          : "";
+      let notice = "";
+      if (selected.isLtsEol) {
+        notice =
+          "現在ご利用中のメジャー系統はサポート終了（EOL）となっています。最新の安定版メジャーバージョンへの移行をご検討ください。";
+      } else if (
+        !selected.hasAnyChannelRelease &&
+        (channel === "stable" || channel === "lts")
+      ) {
+        notice =
+          "現在、安定版リリースはまだ公開されていません。プレリリース版チャンネルから最新版を確認できます。";
+      }
       return { mode: "split", selected, notice };
     }
     if (channel === "stable" && res.status === 403) {
@@ -525,7 +588,7 @@ function createChannelStorageAccessors(
 
   const getChannel = (): UpdateChannel => {
     const saved = readStoredChannel();
-    if (saved === "stable" || saved === "pre-release") {
+    if (isValidUpdateChannel(saved)) {
       return saved;
     }
     return options.appVersion.includes("-") ? "pre-release" : "stable";
@@ -534,7 +597,11 @@ function createChannelStorageAccessors(
   return { getChannel, writeStoredChannel };
 }
 
-/** 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する */
+/**
+ * 世代番号で非同期競合を排除し、候補バージョン照合付きで適用を行う自動更新コントローラを生成する
+ *
+ * @deprecated 後継の `aquarim` (`createUpdateController`) へ移行してください。
+ */
 export function createUpdateController(
   options: CreateUpdateControllerOptions,
 ): UpdateController {
@@ -603,11 +670,14 @@ export function createUpdateController(
       pendingSameMajor = resolved.sameMajor;
       pendingMajorUpgrade = resolved.majorUpgrade;
       lastCheckNotice = plan.notice;
+      const isLtsEol =
+        plan.mode === "split" ? Boolean(plan.selected.isLtsEol) : false;
       return {
         sameMajor: resolved.sameMajor,
         majorUpgrade: resolved.majorUpgrade,
         notice: plan.notice,
         stale: false,
+        isLtsEol,
       };
     } catch (err) {
       if (gen !== checkGeneration) return staleOutcome();

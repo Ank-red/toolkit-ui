@@ -1,4 +1,11 @@
-export { mountTitlebar } from "./mountTitlebar.ts";
+/**
+ * `@ankred/toolkit-ui` コア公開エントリ
+ *
+ * @deprecated 本パッケージは非推奨です。後継の `aquarim` (https://github.com/Ank-red/aquarim)
+ *   へ移行してください。
+ * @packageDocumentation
+ */
+
 export {
   buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,
@@ -15,6 +22,14 @@ export {
   type ParsedChangelogEntry,
   type RawChangelogRelease,
 } from "./core/changelogGroup.ts";
+export {
+  DIALOG_MOBILE_BREAKPOINT_PX,
+  isPointerOutsideDialogRect,
+  resolveDialogClosedBy,
+  supportsNativeDialogClosedBy,
+  type DialogClosedBy,
+  type DialogRectLike,
+} from "./core/dialog.ts";
 export { isEditableTarget } from "./core/domInput.ts";
 export {
   detectRuntimePlatform,
@@ -22,18 +37,23 @@ export {
   isTauriRuntime,
   isWindowControlsOverlayActive,
   observeWindowControlsOverlay,
+  type RuntimeLikeWindow,
+  type WcoLikeNavigator,
 } from "./core/runtimeEnv.ts";
-export {
-  readStorageBoolean,
-  readStorageString,
-  writeStorageBoolean,
-  writeStorageString,
-} from "./core/storage.ts";
 export {
   resolveActiveSettingsCategory,
   sanitizeExternalUrl,
   SETTINGS_DIALOG_BREAKPOINT_PX,
 } from "./core/settingsDialog.ts";
+export {
+  readStorageBoolean,
+  readStorageJson,
+  readStorageString,
+  removeStorageItem,
+  writeStorageBoolean,
+  writeStorageJson,
+  writeStorageString,
+} from "./core/storage.ts";
 export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
@@ -61,8 +81,16 @@ export {
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
 } from "./core/titlebarLayout.ts";
+export {
+  findMatchingMenuShortcutItem,
+  matchesMenuShortcut,
+  type ShortcutKeyEventLike,
+} from "./core/titlebarMenu.ts";
 export type {
   CaptionControlsVisibility,
+  DialogSize,
+  FieldDropdownOption,
+  FieldDropdownValue,
   MountedTitlebar,
   MountTitlebarOptions,
   ResolvedColorMode,
@@ -85,3 +113,32 @@ export type {
   TitlebarVisibility,
   TitlebarWindowAdapter,
 } from "./core/types.ts";
+export {
+  ALLOWED_RELEASE_DOWNLOAD_HOSTS,
+  classifyVersionUpgrade,
+  compareReleaseSemver,
+  createUpdateController,
+  formatByteSize,
+  isValidUpdateChannel,
+  parseSemverTag,
+  selectUpdateEndpointsFromReleases,
+  UPDATE_CHANNEL_OPTIONS,
+  validateReleaseDownloadUrl,
+  type AvailableUpdateCandidate,
+  type CreateUpdateControllerOptions,
+  type ParsedSemver,
+  type SelectedUpdateEndpoints,
+  type UpdateBackendCheckResult,
+  type UpdateChannel,
+  type UpdateChannelOption,
+  type UpdateCheckOutcome,
+  type UpdateCheckSummary,
+  type UpdateController,
+  type UpdateProgressPayload,
+  type UpdateScope,
+  type UpdateStorageAdapter,
+} from "./core/updater.ts";
+export {
+  runViewTransition,
+  type RunViewTransitionOptions,
+} from "./core/viewTransition.ts";

@@ -1,4 +1,12 @@
 import { readStorageString, writeStorageString } from "./storage.js";
+export const UPDATE_CHANNEL_OPTIONS = [
+  { value: "stable", label: "安定版" },
+  { value: "pre-release", label: "プレリリース版" },
+  { value: "lts", label: "LTS 版" },
+];
+export function isValidUpdateChannel(value) {
+  return value === "stable" || value === "pre-release" || value === "lts";
+}
 export const ALLOWED_RELEASE_DOWNLOAD_HOSTS = new Set([
   "github.com",
   "objects.githubusercontent.com",
@@ -88,7 +96,10 @@ function toValidReleaseCandidate(item, channel, allowedHosts) {
   if (!item || typeof item !== "object" || Array.isArray(item)) return null;
   const rel = item;
   if (rel.draft === true) return null;
-  if (channel === "stable" && rel.prerelease === true) return null;
+  const isPrerelease = rel.prerelease === true;
+  if ((channel === "stable" || channel === "lts") && isPrerelease) {
+    return null;
+  }
   const tagName = typeof rel.tag_name === "string" ? rel.tag_name.trim() : "";
   if (!tagName) return null;
   const assets = Array.isArray(rel.assets) ? rel.assets : [];
@@ -106,7 +117,21 @@ function toValidReleaseCandidate(item, channel, allowedHosts) {
     publishedAt:
       typeof rel.published_at === "string" ? rel.published_at.trim() : "",
     endpoint: safeUrl,
+    isPrerelease,
   };
+}
+function detectLtsEolStatus(candidates, channel, currentVersion) {
+  if (channel !== "lts") return false;
+  const curSemver = parseSemverTag(currentVersion);
+  if (!curSemver) return false;
+  for (const cand of candidates) {
+    if (cand.isPrerelease) continue;
+    const sem = parseSemverTag(cand.tagName);
+    if (sem && sem.major >= curSemver.major + 2) {
+      return true;
+    }
+  }
+  return false;
 }
 export function selectUpdateEndpointsFromReleases(
   rawReleases,
@@ -120,6 +145,7 @@ export function selectUpdateEndpointsFromReleases(
     majorUpgradeEndpoint: null,
     majorUpgradeTag: null,
     hasAnyChannelRelease: false,
+    isLtsEol: false,
   };
   if (!Array.isArray(rawReleases)) return empty;
   const candidates = [];
@@ -131,6 +157,7 @@ export function selectUpdateEndpointsFromReleases(
   candidates.sort((a, b) =>
     compareReleaseSemver(b.tagName, a.tagName, b.publishedAt, a.publishedAt),
   );
+  const isLtsEol = detectLtsEolStatus(candidates, channel, currentVersion);
   let sameMajorEndpoint = null;
   let sameMajorTag = null;
   let majorUpgradeEndpoint = null;
@@ -152,6 +179,7 @@ export function selectUpdateEndpointsFromReleases(
     majorUpgradeEndpoint,
     majorUpgradeTag,
     hasAnyChannelRelease: true,
+    isLtsEol,
   };
 }
 export function formatByteSize(bytes) {
@@ -198,10 +226,17 @@ async function resolveUpdateEndpointPlan(params) {
         options.appVersion,
         allowedHosts,
       );
-      const notice =
-        !selected.hasAnyChannelRelease && channel === "stable"
-          ? "現在、安定版リリースはまだ公開されていません。プレリリース版チャンネルから最新版を確認できます。"
-          : "";
+      let notice = "";
+      if (selected.isLtsEol) {
+        notice =
+          "現在ご利用中のメジャー系統はサポート終了（EOL）となっています。最新の安定版メジャーバージョンへの移行をご検討ください。";
+      } else if (
+        !selected.hasAnyChannelRelease &&
+        (channel === "stable" || channel === "lts")
+      ) {
+        notice =
+          "現在、安定版リリースはまだ公開されていません。プレリリース版チャンネルから最新版を確認できます。";
+      }
       return { mode: "split", selected, notice };
     }
     if (channel === "stable" && res.status === 403) {
@@ -290,7 +325,7 @@ function createChannelStorageAccessors(options) {
   };
   const getChannel = () => {
     const saved = readStoredChannel();
-    if (saved === "stable" || saved === "pre-release") {
+    if (isValidUpdateChannel(saved)) {
       return saved;
     }
     return options.appVersion.includes("-") ? "pre-release" : "stable";
@@ -352,11 +387,14 @@ export function createUpdateController(options) {
       pendingSameMajor = resolved.sameMajor;
       pendingMajorUpgrade = resolved.majorUpgrade;
       lastCheckNotice = plan.notice;
+      const isLtsEol =
+        plan.mode === "split" ? Boolean(plan.selected.isLtsEol) : false;
       return {
         sameMajor: resolved.sameMajor,
         majorUpgrade: resolved.majorUpgrade,
         notice: plan.notice,
         stale: false,
+        isLtsEol,
       };
     } catch (err) {
       if (gen !== checkGeneration) return staleOutcome();

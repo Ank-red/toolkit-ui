@@ -1,0 +1,37 @@
+[package]
+name = "toolkit-ui"
+version = "1.4.0"
+edition = "2024"
+rust-version = "1.90"
+authors = ["ANKRED"]
+license = "MPL-2.0"
+repository = "https://github.com/Ank-red/toolkit-ui"
+readme = "README.md"
+description = "[非推奨 / Deprecated] ANKRED 共通 UI・Tauri v2 自動更新セキュリティ検証・進捗・署名鍵選択クレート"
+include = ["src/rust/**", "Cargo.toml", "README.md", "LICENSE*"]
+
+[lib]
+name = "toolkit_ui"
+path = "src/rust/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+expect_used = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+cognitive_complexity = "warn"
+undocumented_unsafe_blocks = "warn"
+# 進捗パーセンテージ計算の整数丸めおよび公開検証ヘルパー関数の API 特性に伴う過剰警告を抑制
+cast_possible_truncation = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"

@@ -1,7 +1,7 @@
-/** タイトルバーのドロップダウンメニュー開閉・キーボード移動・項目解決ロジック */
 import type {
   TitlebarMenu,
   TitlebarMenuEntry,
+  TitlebarMenuItem,
   TitlebarMenuSeparator,
 } from "./types.js";
 /** 指定メニューに関連付くトリガーボタンと有効な項目ボタン群 */
@@ -125,3 +125,29 @@ export declare function resolveDropdownKeyAction(
   activeIndex: number,
   itemCount: number,
 ): DropdownKeyAction | null;
+/** ショートカット判定に必要な最小 KeyboardEvent 形状 */
+export interface ShortcutKeyEventLike {
+  readonly key: string;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  readonly shiftKey?: boolean;
+  readonly altKey?: boolean;
+  readonly isComposing?: boolean;
+  readonly repeat?: boolean;
+  readonly target?: EventTarget | null;
+}
+/**
+ * キーボードイベントがメニューショートカット表記（例: `"Ctrl+S"`, `"Ctrl+,"`, `"Ctrl+Shift+P"`,
+ * `"F1"`）と一致するか判定する
+ *
+ * `"Ctrl"` 指定は Windows / Linux の `ctrlKey` と macOS の `metaKey` の双方にマッチする。
+ */
+export declare function matchesMenuShortcut(
+  event: ShortcutKeyEventLike,
+  shortcut: string,
+): boolean;
+/** 有効なメニュー定義配列からキーボードイベントに合致する最初のメニュー項目を検索する */
+export declare function findMatchingMenuShortcutItem(
+  menus: readonly TitlebarMenu[],
+  event: ShortcutKeyEventLike,
+): TitlebarMenuItem | null;

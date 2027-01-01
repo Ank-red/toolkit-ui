@@ -179,6 +179,11 @@ describe("titlebarLayout", () => {
   test("バージョン表記整形とトーンクラス変換", () => {
     expect(formatVersionLabel("1.2.3")).toBe("v1.2.3");
     expect(formatVersionLabel("v1.2.3-pre.1")).toBe("v1.2.3-pre.1");
+    expect(formatVersionLabel("V2.0.0")).toBe("v2.0.0");
+    expect(formatVersionLabel("開発中 (未リリース)")).toBe(
+      "開発中 (未リリース)",
+    );
+    expect(formatVersionLabel("Unreleased")).toBe("Unreleased");
     expect(formatVersionLabel("   ")).toBe("");
     expect(formatVersionLabel(undefined)).toBe("");
 

@@ -1,4 +1,3 @@
-export { mountTitlebar } from "./mountTitlebar.js";
 export {
   buildAboutChangelogReleases,
   CHANGELOG_CATEGORY_META,
@@ -8,6 +7,12 @@ export {
   parseChangelogEntry,
   stripChangelogPrefix,
 } from "./core/changelogGroup.js";
+export {
+  DIALOG_MOBILE_BREAKPOINT_PX,
+  isPointerOutsideDialogRect,
+  resolveDialogClosedBy,
+  supportsNativeDialogClosedBy,
+} from "./core/dialog.js";
 export { isEditableTarget } from "./core/domInput.js";
 export {
   detectRuntimePlatform,
@@ -17,16 +22,19 @@ export {
   observeWindowControlsOverlay,
 } from "./core/runtimeEnv.js";
 export {
-  readStorageBoolean,
-  readStorageString,
-  writeStorageBoolean,
-  writeStorageString,
-} from "./core/storage.js";
-export {
   resolveActiveSettingsCategory,
   sanitizeExternalUrl,
   SETTINGS_DIALOG_BREAKPOINT_PX,
 } from "./core/settingsDialog.js";
+export {
+  readStorageBoolean,
+  readStorageJson,
+  readStorageString,
+  removeStorageItem,
+  writeStorageBoolean,
+  writeStorageJson,
+  writeStorageString,
+} from "./core/storage.js";
 export {
   applyBeerCssColorMode,
   applyBeerCssThemeColor,
@@ -53,3 +61,20 @@ export {
   shouldShowCaptionButtons,
   TITLEBAR_HEIGHT_CSS_VAR,
 } from "./core/titlebarLayout.js";
+export {
+  findMatchingMenuShortcutItem,
+  matchesMenuShortcut,
+} from "./core/titlebarMenu.js";
+export {
+  ALLOWED_RELEASE_DOWNLOAD_HOSTS,
+  classifyVersionUpgrade,
+  compareReleaseSemver,
+  createUpdateController,
+  formatByteSize,
+  isValidUpdateChannel,
+  parseSemverTag,
+  selectUpdateEndpointsFromReleases,
+  UPDATE_CHANNEL_OPTIONS,
+  validateReleaseDownloadUrl,
+} from "./core/updater.js";
+export { runViewTransition } from "./core/viewTransition.js";

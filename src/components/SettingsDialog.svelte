@@ -1,23 +1,25 @@
+<!-- 汎用 Dialog 基盤の上に構築した単一 DOM レスポンシブ共通設定ダイアログ -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { resolveActiveSettingsCategory } from "../core/settingsDialog.ts";
   import type { SettingsDialogProps } from "../core/svelteComponentProps.ts";
   import type { SettingsMobileView } from "../core/types.ts";
+  import Dialog from "./Dialog.svelte";
 
   let {
     open = $bindable(false),
     categories,
     activeCategoryId = $bindable(""),
     title = "設定",
+    dismissible = true,
     onClose = undefined,
     panel,
     headerActions = undefined,
   }: SettingsDialogProps = $props();
 
-  const headingId = $props.id();
-  const panelTitleId = `${headingId}-panel-title`;
+  const uid = $props.id();
+  const panelTitleId = `${uid}-panel-title`;
 
-  let dialogEl = $state<HTMLDialogElement | null>(null);
   let mobileStep = $state<SettingsMobileView>("categories");
   let wasOpen = false;
 
@@ -27,11 +29,6 @@
 
   $effect(() => {
     const isOpen = open;
-    const node = dialogEl;
-    if (!node) {
-      return;
-    }
-
     if (isOpen && !wasOpen) {
       mobileStep = "categories";
       const resolved = untrack(() =>
@@ -40,16 +37,10 @@
       if (resolved && resolved.id !== untrack(() => activeCategoryId)) {
         activeCategoryId = resolved.id;
       }
+    } else if (!isOpen && wasOpen) {
+      mobileStep = "categories";
     }
     wasOpen = isOpen;
-
-    if (isOpen) {
-      if (!node.open && typeof node.showModal === "function") {
-        node.showModal();
-      }
-    } else if (node.open && typeof node.close === "function") {
-      node.close();
-    }
   });
 
   $effect(() => {
@@ -65,15 +56,6 @@
     }
   });
 
-  function closeDialog(): void {
-    mobileStep = "categories";
-    if (!open) {
-      return;
-    }
-    open = false;
-    onClose?.();
-  }
-
   function selectCategory(categoryId: string): void {
     activeCategoryId = categoryId;
     mobileStep = "detail";
@@ -83,64 +65,40 @@
     mobileStep = "categories";
   }
 
-  function handleCancel(event: Event): void {
-    event.preventDefault();
-    closeDialog();
-  }
-
-  function handleNativeClose(): void {
-    if (open) {
-      closeDialog();
-    } else {
-      mobileStep = "categories";
-    }
-  }
-
-  function handleBackdropClick(event: MouseEvent): void {
-    if (event.target === dialogEl) {
-      closeDialog();
-    }
+  function handleDialogClose(): void {
+    mobileStep = "categories";
+    onClose?.();
   }
 </script>
 
-<dialog
-  bind:this={dialogEl}
-  class="ank-settings-dialog"
-  data-mobile-view={mobileStep}
-  aria-labelledby={headingId}
-  oncancel={handleCancel}
-  onclose={handleNativeClose}
-  onclick={handleBackdropClick}
+<Dialog
+  bind:open
+  {title}
+  size="xl"
+  {dismissible}
+  mobileFullscreen={true}
+  fillHeight={true}
+  flushBody={true}
+  closeLabel="設定を閉じる"
+  onClose={handleDialogClose}
+  {headerActions}
 >
-  <header class="ank-settings-header surface-container-high">
+  {#snippet headerLeading()}
     <button
       type="button"
-      class="transparent circle small ank-settings-back"
+      class={[
+        "transparent circle small ank-settings-back",
+        { "is-visible": mobileStep === "detail" },
+      ]}
       aria-label="カテゴリ一覧に戻る"
       title="戻る"
       onclick={handleBackToCategories}
     >
       <i aria-hidden="true">arrow_back</i>
     </button>
+  {/snippet}
 
-    <h2 id={headingId} class="ank-settings-title">{title}</h2>
-
-    {#if headerActions}
-      {@render headerActions()}
-    {/if}
-
-    <button
-      type="button"
-      class="transparent circle small ank-settings-close"
-      aria-label="設定を閉じる"
-      title="閉じる"
-      onclick={closeDialog}
-    >
-      <i aria-hidden="true">close</i>
-    </button>
-  </header>
-
-  <div class="ank-settings-body">
+  <div class="ank-settings-body" data-mobile-view={mobileStep}>
     <nav
       class="ank-settings-nav surface-container-low"
       aria-label="設定カテゴリ"
@@ -195,73 +153,11 @@
       {/if}
     </section>
   </div>
-</dialog>
+</Dialog>
 
 <style>
-  dialog.ank-settings-dialog {
-    inset: 0;
-    display: none;
-    flex-direction: column;
-    box-sizing: border-box;
-    inline-size: min(56rem, calc(100vw - 2rem));
-    min-inline-size: 0;
-    max-inline-size: calc(100vw - 2rem);
-    block-size: min(44rem, calc(100dvh - 2rem));
-    max-block-size: calc(100dvh - 2rem);
-    margin: auto;
-    padding: 0;
-    overflow: hidden;
-    color: var(--on-surface);
-    background-color: var(--surface);
-    border: 1px solid var(--outline-variant);
-    border-radius: 1.25rem;
-    transform: none;
-    transition:
-      opacity 140ms ease,
-      transform 140ms ease;
-  }
-
-  dialog.ank-settings-dialog[open] {
-    display: flex;
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-  }
-
-  dialog.ank-settings-dialog::backdrop {
-    background-color: var(--scrim, rgb(0 0 0 / 48%));
-  }
-
-  .ank-settings-header {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.5rem;
-    box-sizing: border-box;
-    min-block-size: 3.5rem;
-    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
-    border-block-end: 1px solid var(--outline-variant);
-  }
-
-  .ank-settings-title {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    margin: 0;
-    overflow: hidden;
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .ank-settings-back {
     display: none;
-    flex-shrink: 0;
-    margin: 0;
-  }
-
-  .ank-settings-close {
     flex-shrink: 0;
     margin: 0;
   }
@@ -388,19 +284,6 @@
   }
 
   @media (max-width: 759.98px) {
-    dialog.ank-settings-dialog {
-      inline-size: 100vw;
-      max-inline-size: 100vw;
-      block-size: 100dvh;
-      max-block-size: 100dvh;
-      border: none;
-      border-radius: 0;
-    }
-
-    .ank-settings-header {
-      padding-inline: 0.5rem;
-    }
-
     .ank-settings-body {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -419,23 +302,16 @@
       padding: 1rem;
     }
 
-    dialog.ank-settings-dialog[data-mobile-view="categories"]
-      .ank-settings-panel {
+    .ank-settings-body[data-mobile-view="categories"] .ank-settings-panel {
       display: none;
     }
 
-    dialog.ank-settings-dialog[data-mobile-view="detail"] .ank-settings-nav {
+    .ank-settings-body[data-mobile-view="detail"] .ank-settings-nav {
       display: none;
     }
 
-    dialog.ank-settings-dialog[data-mobile-view="detail"] .ank-settings-back {
+    .ank-settings-back.is-visible {
       display: inline-flex;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    dialog.ank-settings-dialog {
-      transition: none;
     }
   }
 </style>

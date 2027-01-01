@@ -47,15 +47,30 @@ describe("settingsDialog 補助ロジック", () => {
   });
 });
 
-describe("SettingsDialog / SettingsAboutPanel 構造規約", () => {
-  test("SettingsDialog は単一 DOM で nav / panel / data-mobile-view を各 1 個だけ持つこと", () => {
+describe("Dialog / SettingsDialog / SettingsAboutPanel 構造規約", () => {
+  test("Dialog はネイティブ <dialog> を 1 個持ち、SettingsDialog は単一 DOM で nav / panel / data-mobile-view を各 1 個だけ持つこと", () => {
+    const dialogSource = readFileSync(
+      path.resolve(REPO_ROOT, "src/components/Dialog.svelte"),
+      "utf8",
+    );
+    const dialogMarkup = dialogSource.split("<style>")[0] ?? dialogSource;
+    const dialogCount = (dialogMarkup.match(/<dialog\b/g) ?? []).length;
+
+    expect(dialogCount).toBe(1);
+    expect(dialogSource).toContain("prefers-reduced-motion: reduce");
+    expect(dialogSource).toContain("overscroll-behavior: contain");
+    expect(dialogSource).toContain(
+      `@media (max-width: ${SETTINGS_DIALOG_BREAKPOINT_PX - 0.02}px)`,
+    );
+
     const source = readFileSync(
       path.resolve(REPO_ROOT, "src/components/SettingsDialog.svelte"),
       "utf8",
     );
     const markup = source.split("<style>")[0] ?? source;
 
-    const dialogCount = (markup.match(/<dialog\b/g) ?? []).length;
+    const nestedDialogTagCount = (markup.match(/<dialog\b/g) ?? []).length;
+    const dialogComponentCount = (markup.match(/<Dialog\b/g) ?? []).length;
     const navCount = (markup.match(/<nav\b/g) ?? []).length;
     const panelSectionCount = (
       markup.match(/<section[^>]*class="[^"]*ank-settings-panel/g) ?? []
@@ -63,13 +78,13 @@ describe("SettingsDialog / SettingsAboutPanel 構造規約", () => {
     const mobileViewAttrCount = (markup.match(/data-mobile-view=/g) ?? [])
       .length;
 
-    expect(dialogCount).toBe(1);
+    expect(nestedDialogTagCount).toBe(0);
+    expect(dialogComponentCount).toBe(1);
     expect(navCount).toBe(1);
     expect(panelSectionCount).toBe(1);
     expect(mobileViewAttrCount).toBe(1);
     expect(markup).toContain('aria-label="設定カテゴリ"');
     expect(source).toContain("grid-template-columns: 15.5rem minmax(0, 1fr)");
-    expect(source).toContain("prefers-reduced-motion: reduce");
     expect(source).toContain(
       `@media (max-width: ${SETTINGS_DIALOG_BREAKPOINT_PX - 0.02}px)`,
     );
